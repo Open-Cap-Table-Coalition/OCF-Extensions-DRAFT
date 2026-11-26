@@ -11,6 +11,10 @@ verify each item manually (human-checkable gates).
         `requires_profiles`).
 -   [ ] Spec explains what is annotated and explicitly states **no economic effect** on the cap
         table.
+-   [ ] Spec opens with a plain-language **Overview** (before any technical detail) covering: what
+        the extension is, who it is for, when to use it and when not to, a short worked example, and
+        a compatibility statement (what tools that ignore the profile see). It must be readable by
+        non-implementers such as operators, counsel, and product managers.
 
 ## Schema
 
