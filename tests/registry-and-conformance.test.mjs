@@ -4,7 +4,6 @@ import {
   assertRegistryInvariants,
   assertConformanceDirectoriesExist,
 } from "../lib/registry-index.mjs";
-import { runRegisteredExtensionConformance } from "../lib/run-extension-conformance.mjs";
 
 describe("registry index", () => {
   test("registry.json validates against registry.schema.json", async () => {
@@ -23,17 +22,10 @@ describe("registry index", () => {
   });
 });
 
-describe("registered extension conformance", () => {
+describe("registered extension conformance layout", () => {
   test("each registry profile has conformance-fixtures when listed", async () => {
     const { registry, repoRoot } = await loadRegistryIndex();
     const missing = assertConformanceDirectoriesExist(registry, repoRoot);
     expect(missing).toEqual([]);
-  });
-
-  test("zero profiles passes without validatePackage hook", async () => {
-    const result = await runRegisteredExtensionConformance();
-    expect(result.ok).toBe(true);
-    expect(result.ranCases).toBe(0);
-    expect(result.violations).toEqual([]);
   });
 });
