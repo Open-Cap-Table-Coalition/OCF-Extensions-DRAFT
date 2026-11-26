@@ -16,6 +16,17 @@ that link if you have access).
 - Give consumers a predictable index (`registry.json`) and schema paths for validation.
 - Gate quality through pull requests and a published checklist—not ad hoc sidecar JSON.
 
+## Profiles
+
+Start with a profile's **Overview** in its spec. Each Overview explains, in plain language, what
+the profile is, who it is for, when to use it and when not to, and what tools that ignore it still
+see.
+
+Registered profiles:
+
+-   [`ocf.stock-hold` 1.0.0](./specs/ocf.stock-hold.md#overview) (draft) — record stop-transfer and
+    settlement holds on stock without changing ownership.
+
 ## Naming
 
 | Kind | ID pattern | Example |
