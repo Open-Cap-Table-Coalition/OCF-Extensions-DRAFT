@@ -9,13 +9,22 @@ permissions:
   contents: read
 
 jobs:
+  # The ruleset in .github/rulesets/main.json requires this job by name. Rename both together.
   test:
     runs-on: ubuntu-latest
     steps:
+      # Full history, so a pull request's base commit is available to compare against.
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af # v4.1.0
         with:
           node-version: "20"
           cache: npm
       - run: npm ci
       - run: npm test
+      - name: Check registry history against the base branch
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: node lib/run-registry-history-check.mjs --base "$BASE_SHA"

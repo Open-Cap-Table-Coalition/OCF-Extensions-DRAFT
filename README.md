@@ -58,6 +58,22 @@ either name. Prefer `with-profiles/` for new extensions.
 - A profile schema’s **`$id` URI is a stable identifier**, not a live download URL. Reference
   validators resolve OCF type `$ref`s from the OCF schema bundle pinned for that run.
 
+## How `main` is gated
+
+- **History check.** On every pull request, CI compares `registry.json` and the schema files with
+  the base branch (`lib/registry-history.mjs`). It fails if a row is removed, if a row's status
+  moves backward in the lifecycle or out of `rejected`, or if a published row's schema file,
+  `schema` path, `requires_ocf`, `min_ocf_version`, or `requires_profiles` changes. This applies
+  from the moment a row is merged, including `draft` rows.
+- **Branch ruleset.** [`.github/rulesets/main.json`](./.github/rulesets/main.json) requires a pull
+  request, an approval from the Technical Working Group team
+  ([`CODEOWNERS`](./.github/CODEOWNERS)) by someone other than the last pusher, and a passing
+  `test` job on an up-to-date branch. It blocks force pushes and deletion, with no bypass for
+  admins. Maintainers apply it with `scripts/apply-ruleset.sh` after editing the file.
+
+A pull request runs its own copy of the checks, so a change to `lib/`, `tests/`, or `.github/` can
+weaken the gate. Review those changes separately from registry content.
+
 ## Validator consumption
 
 The OCF **reference validator** will support an optional flag (for example `--include-draft-extensions`)
