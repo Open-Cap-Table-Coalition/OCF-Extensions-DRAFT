@@ -378,6 +378,10 @@ The OCF validator operates in three modes:
 warnings. Unknown ids are covered by the first row. Namespace violation takes precedence over
 unknown vendor when both apply.
 
+A validator may offer an option that allows accepted profiles only, for example `--accepted-only`.
+With it, a declared profile whose registry `status` is `draft`, `review`, `deprecated`, or
+`superseded` is an error in every mode.
+
 The economic-effect rule in §5 is a review invariant on the profile spec. A generic validator does
 not infer economic effect from arbitrary JSON. When a profile's spec defines an explicit semantic
 check, the validator runs that check and reports an error in every mode.
@@ -534,7 +538,7 @@ itself. Any change to the OCF schema or to the reference validator is proposed a
 minor version bump. Breaking changes, and anything larger than a minor bump, are decided by the
 coalition board. Two changes are planned first:
 
--   An optional validator flag, for example `--include-draft-extensions`, that loads the registry
+-   An optional validator flag, for example `--include-extensions`, that loads the registry
     from the registry repository and validates declared profiles against it. The validator's default
     behavior is unchanged when the flag is off. Validators load the registry from a pinned git tag
     or commit, not from a floating branch.
@@ -767,7 +771,9 @@ loads `transfer-reasons.json` and can resolve a structured reason per stock tran
     object type that a declared extension defines, OCF schema files accept OCF schema object types
     only, and an extension may not define an object type that the OCF schema or another declared
     extension defines (§5, §7, §10). A reference matches a record stored under either name of an
-    OCF schema object type that has an older and a newer name (§5).
+    OCF schema object type that has an older and a newer name (§5). Renamed the example validator
+    flag to `--include-extensions`, because it checks every declared extension whatever its registry
+    status (§12), and added the optional accepted-only check (§7).
 
 ## Status
 

@@ -43,7 +43,7 @@ Under `conformance-fixtures/<id>/`:
 
 Fixture automation must pass in CI (`npm test` in this repository). The local harness is required
 now; the coalition reference validator should load this registry once the optional
-`--include-draft-extensions` flag ships.
+`--include-extensions` flag ships.
 
 ## Registry row
 

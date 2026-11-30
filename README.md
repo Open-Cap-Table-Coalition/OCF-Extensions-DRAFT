@@ -71,9 +71,11 @@ either name. Prefer `with-profiles/` for new extensions.
 
 ## Validator consumption
 
-The OCF **reference validator** will support an optional flag (for example `--include-draft-extensions`)
+The OCF **reference validator** will support an optional flag (for example `--include-extensions`)
 to load `registry.json` from this repository over HTTPS, resolve schema paths, and validate profile
-payloads. Default validator behavior remains unchanged when the flag is off.
+payloads. Default validator behavior remains unchanged when the flag is off. A profile whose registry
+status is not `accepted` validates with a warning; a second option (for example `--accepted-only`)
+makes it an error.
 
 ## Contributing
 
