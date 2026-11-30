@@ -27,6 +27,12 @@ The pinned tree does not yet include manifest `profiles`, `profile_files`, `vend
 [OCIP-0001 §4](https://github.com/Open-Cap-Table-Coalition/Technical-Working-Group/blob/main/OCIP/proposals/0001-ocf-extension-architecture.md)
 and will be removed once coalition `main` (or a release tag) includes those fields natively.
 
+The overlay is a copy of the two schemas in
+[Open-Cap-Format-OCF#607](https://github.com/Open-Cap-Table-Coalition/Open-Cap-Format-OCF/pull/607).
+Its manifest schema states the OCF development version as the constant `1.3.0-alpha+main`, so a
+package must declare exactly that `ocf_version`, and its `ProfileDeclaration` accepts only
+`ocf.<name>` and `com.<vendor>.<name>` ids.
+
 ## Fetching locally
 
 ```bash
