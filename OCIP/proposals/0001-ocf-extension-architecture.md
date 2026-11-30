@@ -260,6 +260,10 @@ of the worked example, defines no object type.
     are the OCF schema's object types plus the object types defined by the schemas of the
     extensions the manifest declares. A reference in an extension file must name an object of one
     of those types that exists in the package.
+-   An OCF schema object type that has an older and a newer name is one object type: the name of a
+    backwards-compatibility wrapper schema and the name of the schema it wraps, such as
+    `TX_PLAN_SECURITY_ISSUANCE` and `TX_EQUITY_COMPENSATION_ISSUANCE`. A reference that uses either
+    name matches a record stored under the other.
 -   OCF schema files accept OCF schema object types only. An extension record in an OCF schema
     file, and an OCF schema record that references an extension record, are both errors (§7).
 -   An extension must not define an object type that the OCF schema defines, or that another
@@ -762,7 +766,8 @@ loads `transfer-reasons.json` and can resolve a structured reason per stock tran
     (§12). Defined extension object types: in extension files a reference may name a record of an
     object type that a declared extension defines, OCF schema files accept OCF schema object types
     only, and an extension may not define an object type that the OCF schema or another declared
-    extension defines (§5, §7, §10).
+    extension defines (§5, §7, §10). A reference matches a record stored under either name of an
+    OCF schema object type that has an older and a newer name (§5).
 
 ## Status
 
