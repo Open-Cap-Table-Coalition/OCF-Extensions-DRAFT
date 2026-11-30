@@ -61,4 +61,4 @@ now; the coalition reference validator should load this registry once the option
 ## Non-goals
 
 -   [ ] PR does **not** change core OCF schema or validator defaults.
--   [ ] PR does **not** relocate OCIP governance proposals into this repo.
+-   [ ] PR does **not** change the OCIP proposals under `OCIP/`; those are amended in their own PR.

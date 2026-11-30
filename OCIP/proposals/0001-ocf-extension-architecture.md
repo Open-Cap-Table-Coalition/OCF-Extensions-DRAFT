@@ -247,8 +247,23 @@ Vendor extension data lives under `vendor/<extension-id>/` and is listed in
 `vendor_extension_files`. It is not listed in `profile_files`.
 
 **Cross-reference rule:** extension records reference OCF schema objects by stable `id`, typically
-via `ObjectReference` (`object_type`, `object_id`) as defined in v1. OCF schema records never
-reference extensions.
+via `ObjectReference` (`object_type`, `object_id`) as defined in v1. An extension record may also
+reference a record that an extension declared in the same manifest defines (see _Extension object
+types_ below). OCF schema records never reference extensions.
+
+**Extension object types.** An extension schema defines an object type when it defines a record
+that has both an `object_type` (a `const` or an `enum`) and an `id` of its own, for example
+`TX_STOCK_HOLD` in `ocf.stock-hold`. A reference narrowed to one object type, such as the `target`
+of the worked example, defines no object type.
+
+-   When a validator checks a package's extensions, the object types accepted in an extension file
+    are the OCF schema's object types plus the object types defined by the schemas of the
+    extensions the manifest declares. A reference in an extension file must name an object of one
+    of those types that exists in the package.
+-   OCF schema files accept OCF schema object types only. An extension record in an OCF schema
+    file, and an OCF schema record that references an extension record, are both errors (§7).
+-   An extension must not define an object type that the OCF schema defines, or that another
+    extension declared in the same manifest defines.
 
 **Economic-effect rule.** Separate files and one-way references are necessary, and they are not
 sufficient. A profile must not be the only record of a fact that changes holdings, quantities,
@@ -349,8 +364,10 @@ The OCF validator operates in three modes:
 | Profile or vendor file for an id not declared in the manifest                                                                                         | Error   | **Error**    | Error    |
 | Missing `requires_profiles` dependency or unmet `requires_ocf` (§10)                                                                                  | Error   | **Error**    | Error    |
 | Circular `requires_profiles` dependency                                                                                                               | Error   | **Error**    | Error    |
-| Extension record references an `object_id` (or other id) with no matching `object_type` and id in OCF schema files (ids are unique per type)          | Error   | **Error**    | Error    |
-| OCF schema record references extension (dependency violation)                                                                                         | Error   | **Error**    | Error    |
+| Extension record references an `object_id` (or other id) with no matching `object_type` and id in the package (ids are unique per type; see §5)       | Error   | **Error**    | Error    |
+| Extension record references an object type that neither the OCF schema nor a declared extension defines                                               | Error   | **Error**    | Error    |
+| Extension defines an object type that the OCF schema or another declared extension defines                                                            | Error   | **Error**    | Error    |
+| OCF schema record references extension, or OCF schema file holds an extension record (dependency violation)                                           | Error   | **Error**    | Error    |
 | Record fails an economic-effect check defined by its profile spec                                                                                     | Error   | **Error**    | Error    |
 
 ¹ In strict mode, `rejected` is an error; `draft`, `review`, `deprecated`, and `superseded` stay
@@ -411,10 +428,13 @@ system for future schema releases, not a permanent ghetto.
 Hard rules, enforced by the validator:
 
 1. **Extensions reference OCF schema objects by ID.** An extension record may reference objects via
-   `ObjectReference` or other typed joins defined by the profile schema. OCF schema objects never
+   `ObjectReference` or other typed joins defined by the profile schema. It may also reference a
+   record that an extension declared in the same manifest defines (§5). OCF schema objects never
    reference an extension.
 2. **Extensions are additive.** An extension may not redefine, override, subtract, or rename an OCF
-   schema field or type. It may only add new records that reference OCF schema objects.
+   schema field or type, and it may not define an object type that the OCF schema or another
+   declared extension defines (§5). It may only add new records, which reference OCF schema objects
+   or the records of declared extensions.
 3. **Profiles do not change the computed cap table.** See the economic-effect rule in §5. That rule
    is enforced when the profile is reviewed. A generic document validator enforces it only when the
    profile spec defines an explicit semantic check. A record that fails such a check is an error in
@@ -519,8 +539,9 @@ coalition board. Two changes are planned first:
 
 **The OCIP process.** OCIPs follow a lighter, IETF-style process: numbered, public proposals that
 anyone can review, with a visible status lifecycle (see `0000-template.md`). OCIPs are planned to
-move to their own public repository so that anyone can read and comment on them. This working-group
-repository is a stopgap, and the new repository's name is not yet decided. This OCIP remains the
+move to their own public repository so that anyone can read and comment on them. The new
+repository's name is not yet decided. Until then this OCIP is kept in the extensions registry
+repository, `OCF-Extensions-DRAFT`, and that copy is the canonical one. This OCIP remains the
 architecture reference. Approval of individual profiles runs through the registry as described
 above.
 
@@ -734,9 +755,14 @@ loads `transfer-reasons.json` and can resolve a structured reason per stock tran
 -   2026-11-26 — Aligned with the 12 November 2026 Technical Working Group meeting. Added §12
     (review versus adoption, the registry repository, approval by lazy consensus, the plain-language
     overview requirement, changes to OCF and the reference validator, and the OCIP process) and §6.1
-    (conformance fixtures). Moved the registry from this repository to the extensions registry
-    repository (§1–§3). Replaced per-profile OCIPs with registry specs (§3, §5, §7–§10, the worked
-    example, and the open questions). Added `min_ocf_version` to the registry row (§3).
+    (conformance fixtures). Moved the registry from the working-group repository to the extensions
+    registry repository (§1–§3). Replaced per-profile OCIPs with registry specs (§3, §5, §7–§10, the
+    worked example, and the open questions). Added `min_ocf_version` to the registry row (§3).
+-   2026-11-30 — Brought into the extensions registry repository, which holds the canonical copy
+    (§12). Defined extension object types: in extension files a reference may name a record of an
+    object type that a declared extension defines, OCF schema files accept OCF schema object types
+    only, and an extension may not define an object type that the OCF schema or another declared
+    extension defines (§5, §7, §10).
 
 ## Status
 

@@ -1,9 +1,8 @@
 # Contributing to the OCF extension registry
 
-This repository follows
-[OCIP-0001](https://github.com/Open-Cap-Table-Coalition/Technical-Working-Group/blob/main/OCIP/proposals/0001-ocf-extension-architecture.md)
-(profiles, manifest fields, producer/consumer conformance). The Technical-Working-Group repository is
-**private to working-group members**; use the link above if you have access.
+This repository follows [OCIP-0001](./OCIP/proposals/0001-ocf-extension-architecture.md) (profiles,
+manifest fields, producer/consumer conformance), and holds its canonical copy. A change to OCIP-0001
+is proposed in its own pull request, not as part of an extension pull request.
 
 ## Versioning (POC)
 

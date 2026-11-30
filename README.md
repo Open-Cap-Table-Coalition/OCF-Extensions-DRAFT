@@ -5,9 +5,8 @@ Public registry of versioned **coalition profiles** (`ocf.*`) and **vendor exten
 ships a JSON Schema, human-readable spec, and conformance fixtures.
 
 Normative architecture:
-[OCIP-0001: OCF extension architecture](https://github.com/Open-Cap-Table-Coalition/Technical-Working-Group/blob/main/OCIP/proposals/0001-ocf-extension-architecture.md)
-(the Technical-Working-Group repository is currently **private to working-group members**; use
-that link if you have access).
+[OCIP-0001: OCF extension architecture](./OCIP/proposals/0001-ocf-extension-architecture.md). This
+repository holds the canonical copy.
 
 ## Purpose
 
@@ -39,6 +38,7 @@ Coalition ids must use `ocf.*`. Vendor ids must use `com.<vendor>.*`.
 ## Repository layout
 
 ```
+OCIP/proposals/            # OCIP-0001, the normative architecture and validator rules
 registry.json              # Index (profiles array per OCIP-0001)
 registry.schema.json
 profiles/<id>/<version>/schema.json
