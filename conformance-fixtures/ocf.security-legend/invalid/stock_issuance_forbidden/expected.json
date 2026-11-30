@@ -1,0 +1,9 @@
+{
+  "overlays": [
+    "with-profiles",
+    "invalid/stock_issuance_forbidden"
+  ],
+  "error_codes": [
+    "security_legend_stock_issuance_forbidden"
+  ]
+}

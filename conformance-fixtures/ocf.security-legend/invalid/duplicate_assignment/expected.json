@@ -1,0 +1,9 @@
+{
+  "overlays": [
+    "with-profiles",
+    "invalid/duplicate_assignment"
+  ],
+  "error_codes": [
+    "security_legend_duplicate_assignment"
+  ]
+}

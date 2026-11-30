@@ -1,0 +1,9 @@
+{
+  "overlays": [
+    "with-profiles",
+    "invalid/security_closed"
+  ],
+  "error_codes": [
+    "security_legend_security_closed"
+  ]
+}

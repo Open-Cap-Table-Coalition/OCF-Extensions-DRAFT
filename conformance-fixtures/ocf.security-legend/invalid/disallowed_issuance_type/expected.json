@@ -1,0 +1,9 @@
+{
+  "overlays": [
+    "with-profiles",
+    "invalid/disallowed_issuance_type"
+  ],
+  "error_codes": [
+    "security_legend_disallowed_issuance_type"
+  ]
+}
