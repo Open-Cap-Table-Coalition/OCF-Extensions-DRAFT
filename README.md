@@ -26,6 +26,8 @@ Registered profiles:
 
 -   [`ocf.stock-hold` 1.0.0](./specs/ocf.stock-hold.md#overview) (draft) — record stop-transfer and
     settlement holds on stock without changing ownership.
+-   [`ocf.transfer-restriction` 1.0.0](./specs/ocf.transfer-restriction.md#overview) (draft) — record
+    dated transfer restrictions (Regulation S periods and lockups) without changing ownership.
 
 ## Naming
 

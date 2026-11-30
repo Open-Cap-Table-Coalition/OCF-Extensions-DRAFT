@@ -1,0 +1,9 @@
+{
+  "overlays": [
+    "with-profiles",
+    "invalid/end_date_before_start"
+  ],
+  "error_codes": [
+    "transfer_restriction_end_date_before_start"
+  ]
+}

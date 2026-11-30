@@ -1,0 +1,26 @@
+{
+  "transfer_restrictions": [
+    {
+      "object_type": "TX_TRANSFER_RESTRICTION",
+      "id": "tr-lock",
+      "security_id": "sec-sh-lock",
+      "date": "2026-03-01",
+      "end_date": "2027-03-01",
+      "restriction_type": "LOCKUP"
+    }
+  ],
+  "transfer_restriction_end_date_sets": [],
+  "transfer_permitted": [
+    {
+      "object_type": "TX_TRANSFER_PERMITTED",
+      "id": "tp-orphan",
+      "date": "2026-04-01",
+      "restriction_id": "tr-does-not-exist",
+      "security_id": "sec-sh-lock",
+      "transfer_id": "tx-missing",
+      "basis": "CONTRACTUAL_EXCEPTION",
+      "reason_text": "Orphan permit"
+    }
+  ],
+  "transfer_restriction_cancellations": []
+}

@@ -1,0 +1,26 @@
+{
+  "transfer_restrictions": [
+    {
+      "object_type": "TX_TRANSFER_RESTRICTION",
+      "id": "tr-lock",
+      "security_id": "sec-sh-lock",
+      "date": "2026-03-01",
+      "end_date": "2026-06-01",
+      "restriction_type": "LOCKUP"
+    }
+  ],
+  "transfer_restriction_end_date_sets": [],
+  "transfer_permitted": [
+    {
+      "object_type": "TX_TRANSFER_PERMITTED",
+      "id": "tp-late",
+      "date": "2026-06-02",
+      "restriction_id": "tr-lock",
+      "security_id": "sec-sh-lock",
+      "transfer_id": "tx-late-transfer",
+      "basis": "CONTRACTUAL_EXCEPTION",
+      "reason_text": "Permit after the lockup ended"
+    }
+  ],
+  "transfer_restriction_cancellations": []
+}

@@ -1,0 +1,15 @@
+{
+  "transfer_restrictions": [
+    {
+      "object_type": "TX_TRANSFER_RESTRICTION",
+      "id": "tr-missing",
+      "security_id": "sec-does-not-exist",
+      "date": "2026-03-01",
+      "restriction_type": "LOCKUP",
+      "end_date": "2027-03-01"
+    }
+  ],
+  "transfer_restriction_end_date_sets": [],
+  "transfer_permitted": [],
+  "transfer_restriction_cancellations": []
+}

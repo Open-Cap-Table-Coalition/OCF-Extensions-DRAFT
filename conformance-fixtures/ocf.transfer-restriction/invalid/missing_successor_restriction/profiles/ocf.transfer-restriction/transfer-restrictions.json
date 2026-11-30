@@ -1,0 +1,28 @@
+{
+  "transfer_restrictions": [
+    {
+      "object_type": "TX_TRANSFER_RESTRICTION",
+      "id": "tr-dcp",
+      "security_id": "sec-safe-001",
+      "date": "2026-01-15",
+      "end_date": "2027-06-15",
+      "restriction_type": "DISTRIBUTION_COMPLIANCE_PERIOD",
+      "reason_text": "Regulation S distribution compliance period",
+      "reference": "offering-round-2026"
+    }
+  ],
+  "transfer_restriction_end_date_sets": [],
+  "transfer_permitted": [
+    {
+      "object_type": "TX_TRANSFER_PERMITTED",
+      "id": "tp-offshore",
+      "date": "2026-07-01",
+      "restriction_id": "tr-dcp",
+      "security_id": "sec-safe-001",
+      "transfer_id": "tx-safe-001-transfer",
+      "basis": "REGULATION_S",
+      "reason_text": "Rule 904 offshore resale"
+    }
+  ],
+  "transfer_restriction_cancellations": []
+}
