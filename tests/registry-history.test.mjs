@@ -198,8 +198,8 @@ describe("assertRegistryHistory", () => {
   });
 });
 
-/** A throwaway git repository with one published row, committed. */
-function makeRepo() {
+/** A throwaway git repository with a published registry (one row by default), committed. */
+function makeRepo(registry = registryOf(baseRow)) {
   const dir = mkdtempSync(join(tmpdir(), "ext-reg-history-"));
   const write = (path, content) => {
     mkdirSync(dirname(join(dir, path)), { recursive: true });
@@ -224,17 +224,17 @@ function makeRepo() {
   git("add", ".");
   git("commit", "--quiet", "-m", "empty");
   git("tag", "before-registry");
-  write("registry.json", JSON.stringify(registryOf(baseRow)));
+  write("registry.json", JSON.stringify(registry));
   write(SCHEMA_PATH, SCHEMA);
   git("add", ".");
   git("commit", "--quiet", "-m", "registry");
-  return { dir, write };
+  return { dir, write, git };
 }
 
 describe("checkRegistryHistory against a git base", () => {
   const repos = [];
-  const newRepo = () => {
-    const repo = makeRepo();
+  const newRepo = (registry) => {
+    const repo = makeRepo(registry);
     repos.push(repo.dir);
     return repo;
   };
@@ -277,6 +277,27 @@ describe("checkRegistryHistory against a git base", () => {
   test("throws when the base ref is not a commit", async () => {
     const { dir } = newRepo();
     await expect(checkRegistryHistory("no-such-ref", dir)).rejects.toThrow(/no-such-ref/);
+  });
+
+  test("fails when the working tree removes rows from a base registry over 1 MiB", async () => {
+    // Larger than the default output limit of a child process, which must not read as "no file".
+    const rows = Array.from({ length: 20 }, (_, i) => ({
+      ...baseRow,
+      version: `1.0.${i}`,
+      owner: "x".repeat(64 * 1024),
+    }));
+    const { dir, write } = newRepo(registryOf(...rows));
+    write("registry.json", JSON.stringify(registryOf()));
+    const result = await checkRegistryHistory("HEAD", dir);
+    expect(result.ok).toBe(false);
+    expect(result.violations).toHaveLength(rows.length);
+  });
+
+  test("throws when registry.json exists at the base but cannot be read", async () => {
+    const { dir, git } = newRepo();
+    const blob = git("rev-parse", "HEAD:registry.json").toString().trim();
+    fs.rmSync(join(dir, ".git", "objects", blob.slice(0, 2), blob.slice(2)));
+    await expect(checkRegistryHistory("HEAD", dir)).rejects.toThrow(/registry\.json/);
   });
 });
 
