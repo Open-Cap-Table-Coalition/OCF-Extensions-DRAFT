@@ -131,8 +131,10 @@ Coalition profiles use the first six. A vendor extension that opts into the regi
 (that status is not an OCIP lifecycle state and is not a conformance target). `rejected` is
 terminal: the proposal was not adopted; the id remains reserved for citation.
 
-A profile that depends on another declares that dependency only here. Example: a later profile that
-requires structured transfer reasons would carry:
+A profile that depends on another declares that dependency only here. A profile whose schema names
+an object type that another extension defines depends on that extension and lists it (§5). A
+coalition profile lists coalition profiles only. Example: a later profile that requires structured
+transfer reasons would carry:
 
 ```json
 "requires_profiles": [
@@ -248,18 +250,28 @@ Vendor extension data lives under `vendor/<extension-id>/` and is listed in
 
 **Cross-reference rule:** extension records reference OCF schema objects by stable `id`, typically
 via `ObjectReference` (`object_type`, `object_id`) as defined in v1. An extension record may also
-reference a record that an extension declared in the same manifest defines (see _Extension object
-types_ below). OCF schema records never reference extensions.
+reference a record of its own extension, or of another extension declared in the same manifest (see
+_Extension object types_ below). OCF schema records never reference extensions.
 
 **Extension object types.** An extension schema defines an object type when it defines a record
 that has both an `object_type` (a `const` or an `enum`) and an `id` of its own, for example
 `TX_STOCK_HOLD` in `ocf.stock-hold`. A reference narrowed to one object type, such as the `target`
 of the worked example, defines no object type.
 
--   When a validator checks a package's extensions, the object types accepted in an extension file
-    are the OCF schema's object types plus the object types defined by the schemas of the
-    extensions the manifest declares. A reference in an extension file must name an object of one
-    of those types that exists in the package.
+-   An extension file holds only the records that its own extension's schema defines. It never
+    holds an OCF schema record or a record of another extension.
+-   When a validator checks a package's extensions, a reference in an extension file may name an
+    OCF schema object type, or an object type defined by the schema of an extension the manifest
+    declares. The reference must name an object of that type that exists in the package. A
+    validator learns an extension's object types from its registered schema, so an extension that
+    is not in the registry contributes none.
+-   An extension whose schema names an object type that another extension defines depends on that
+    extension, and its registry row lists that extension in `requires_profiles` (§3, §10). A schema
+    names an object type when it narrows a reference to it, as the `target` of the worked example
+    narrows to `TX_STOCK_TRANSFER`. A reference that the schema leaves open to any object type
+    creates no dependency, and it may name a record of any extension the manifest declares. A
+    coalition profile depends on coalition profiles only, so its schema does not name a vendor
+    extension's object type.
 -   An OCF schema object type that has an older and a newer name is one object type: the name of a
     backwards-compatibility wrapper schema and the name of the schema it wraps, such as
     `TX_PLAN_SECURITY_ISSUANCE` and `TX_EQUITY_COMPENSATION_ISSUANCE`. A reference that uses either
@@ -267,7 +279,12 @@ of the worked example, defines no object type.
 -   OCF schema files accept OCF schema object types only. An extension record in an OCF schema
     file, and an OCF schema record that references an extension record, are both errors (§7).
 -   An extension must not define an object type that the OCF schema defines, or that another
-    extension declared in the same manifest defines.
+    extension declared in the same manifest defines. Graduation is the one exception (§9). When a
+    profile's registry row carries `superseded_by` `{ "ocf": true, "version": "<V>" }` and the
+    document's `ocf_version` is at or above `<V>` (compared as in §10), an object type that both
+    the profile and the OCF schema define is one object type, and the validator does not report
+    the overlap. A record of that type may be in the profile's files or in an OCF schema file, and
+    its id is unique across both.
 
 **Economic-effect rule.** Separate files and one-way references are necessary, and they are not
 sufficient. A profile must not be the only record of a fact that changes holdings, quantities,
@@ -312,8 +329,8 @@ must:
 
 -   Emit all required fields defined by the profile's schema
 -   Produce valid JSON against the profile's JSON Schema
--   Ensure all extension records that reference OCF schema objects point to `id` values that exist
-    in the OCF schema files
+-   Ensure every reference in an extension record names an object that exists in the package: an
+    OCF schema object, or a record of an extension the manifest declares (§5)
 -   Include the profile declaration in the manifest
 
 **Consumer conformance.** A system claiming _consumer_ conformance to `ocf.transfer-reason` 1.0.0
@@ -370,7 +387,7 @@ The OCF validator operates in three modes:
 | Circular `requires_profiles` dependency                                                                                                               | Error   | **Error**    | Error    |
 | Extension record references an `object_id` (or other id) with no matching `object_type` and id in the package (ids are unique per type; see §5)       | Error   | **Error**    | Error    |
 | Extension record references an object type that neither the OCF schema nor a declared extension defines                                               | Error   | **Error**    | Error    |
-| Extension defines an object type that the OCF schema or another declared extension defines                                                            | Error   | **Error**    | Error    |
+| Extension defines an object type that the OCF schema or another declared extension defines (a graduated profile excepted; see §5)                     | Error   | **Error**    | Error    |
 | OCF schema record references extension, or OCF schema file holds an extension record (dependency violation)                                           | Error   | **Error**    | Error    |
 | Record fails an economic-effect check defined by its profile spec                                                                                     | Error   | **Error**    | Error    |
 
@@ -379,8 +396,10 @@ warnings. Unknown ids are covered by the first row. Namespace violation takes pr
 unknown vendor when both apply.
 
 A validator may offer an option that allows accepted profiles only, for example `--accepted-only`.
-With it, a declared profile whose registry `status` is `draft`, `review`, `deprecated`, or
-`superseded` is an error in every mode.
+With it, a declared coalition profile is an error in every mode unless its registry `status` is
+`accepted`. That covers `draft`, `review`, `deprecated`, `superseded`, and `rejected`, and a
+coalition profile that is not in the registry. The option does not change how vendor extensions are
+treated.
 
 The economic-effect rule in §5 is a review invariant on the profile spec. A generic validator does
 not infer economic effect from arbitrary JSON. When a profile's spec defines an explicit semantic
@@ -424,7 +443,8 @@ issue and pull request in the OCF repository (§12). The graduation process:
 1. That OCIP proposes moving specific fields/types from a profile into the OCF schema.
 2. The OCIP specifies the migration path: how existing documents that declare the profile will still
    be valid (the profile becomes a no-op once its fields are in the schema, or the profile version
-   bumps with a `superseded_by` pointer).
+   bumps with a `superseded_by` pointer). A profile that defines an object type the OCF schema now
+   defines stays valid under the graduation exception in §5.
 3. Once accepted, the fields are in the OCF schema and the profile row is marked `superseded` with
    `superseded_by`: `{ "ocf": true, "version": "<ocf-semver>" }`.
 
@@ -441,8 +461,8 @@ Hard rules, enforced by the validator:
    reference an extension.
 2. **Extensions are additive.** An extension may not redefine, override, subtract, or rename an OCF
    schema field or type, and it may not define an object type that the OCF schema or another
-   declared extension defines (§5). It may only add new records, which reference OCF schema objects
-   or the records of declared extensions.
+   declared extension defines (§5, which gives the one exception, for a graduated profile). It may
+   only add new records, which reference OCF schema objects or the records of declared extensions.
 3. **Profiles do not change the computed cap table.** See the economic-effect rule in §5. That rule
    is enforced when the profile is reviewed. A generic document validator enforces it only when the
    profile spec defines an explicit semantic check. A record that fails such a check is an error in
@@ -450,6 +470,8 @@ Hard rules, enforced by the validator:
 4. **Extensions may depend on other extensions.** Dependencies are declared on the registry entry as
    `requires_profiles` (see §3): an array of `{ "id", "version" }`, where `version` is a semver
    range. The validator checks that the manifest declares a satisfying version of each dependency.
+   An extension whose schema names an object type that another extension defines lists that
+   extension as a dependency (§5). A coalition profile lists coalition profiles only.
 5. **No circular dependencies.** The dependency graph of profile ids is a DAG. The validator rejects
    a cycle.
 6. **OCF schema version floor.** Each profile declares `requires_ocf` as a semver range scoped to
@@ -507,7 +529,8 @@ the reference validator_ below). Nothing in the proof of concept changes the OCF
 Open-Cap-Table-Coalition GitHub organization. It holds `registry.json` and its JSON Schema, each
 profile's schema under `profiles/<id>/<version>/`, each profile's human-readable spec under
 `specs/<id>.md`, the conformance fixtures (§6.1), the quality checklist (`CHECKLIST.md`), and a CI
-runner that checks the registry and runs the fixtures. The repository is private to working-group
+runner that checks the registry and runs the fixtures. It also holds this OCIP, under
+`OCIP/proposals/` (see _The OCIP process_ below). The repository is private to working-group
 members for now. It is planned to become public so that validators and implementers can reference
 it.
 
@@ -546,12 +569,13 @@ coalition board. Two changes are planned first:
     `vendor_extension_files`), as the minor OCF v1.x schema revision described there.
 
 **The OCIP process.** OCIPs follow a lighter, IETF-style process: numbered, public proposals that
-anyone can review, with a visible status lifecycle (see `0000-template.md`). OCIPs are planned to
-move to their own public repository so that anyone can read and comment on them. The new
-repository's name is not yet decided. Until then this OCIP is kept in the extensions registry
-repository, `OCF-Extensions-DRAFT`, and that copy is the canonical one. This OCIP remains the
-architecture reference. Approval of individual profiles runs through the registry as described
-above.
+anyone can review, with a visible status lifecycle (the one §8 lists). OCIPs are planned to move to
+their own public repository so that anyone can read and comment on them. The new repository's name
+is not yet decided. Until then this OCIP is kept in the extensions registry repository,
+`OCF-Extensions-DRAFT`, under `OCIP/proposals/`, and that copy is the canonical one. The proposal
+template, `0000-template.md`, stays in the working-group repository until that move. This OCIP
+remains the architecture reference. Approval of individual profiles runs through the registry as
+described above.
 
 ## Rationale
 
@@ -774,6 +798,15 @@ loads `transfer-reasons.json` and can resolve a structured reason per stock tran
     OCF schema object type that has an older and a newer name (§5). Renamed the example validator
     flag to `--include-extensions`, because it checks every declared extension whatever its registry
     status (§12), and added the optional accepted-only check (§7).
+-   2026-12-01 — Tied cross-extension references to `requires_profiles`: an extension whose schema
+    names another extension's object type lists that extension as a dependency, an open reference
+    creates none, and a coalition profile depends on coalition profiles only (§3, §5, §10). Stated
+    that an extension file holds only its own extension's records, and that an unregistered
+    extension contributes no object types (§5). Added the graduation exception to the rule against
+    defining an OCF schema object type (§5, §7, §9, §10). Producer conformance now covers references
+    to extension records (§6). The accepted-only option also covers `rejected` and unregistered
+    coalition profiles, and leaves vendor extensions alone (§7). Recorded that this repository holds
+    the OCIP, and where the proposal template is (§12).
 
 ## Status
 

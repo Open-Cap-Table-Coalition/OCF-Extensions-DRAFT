@@ -73,9 +73,11 @@ either name. Prefer `with-profiles/` for new extensions.
 
 The OCF **reference validator** will support an optional flag (for example `--include-extensions`)
 to load `registry.json` from this repository over HTTPS, resolve schema paths, and validate profile
-payloads. Default validator behavior remains unchanged when the flag is off. A profile whose registry
-status is not `accepted` validates with a warning; a second option (for example `--accepted-only`)
-makes it an error.
+payloads. Default validator behavior remains unchanged when the flag is off. A coalition profile
+whose registry status is not `accepted` validates with a warning, except that strict mode rejects a
+`rejected` one. A second option (for example `--accepted-only`) makes every such profile an error,
+along with a coalition profile that is not in the registry. See
+[OCIP-0001 §7](./OCIP/proposals/0001-ocf-extension-architecture.md).
 
 ## Contributing
 

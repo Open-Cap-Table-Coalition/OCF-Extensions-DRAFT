@@ -51,6 +51,8 @@ now; the coalition reference validator should load this registry once the option
         `requires_ocf`, `min_ocf_version`, `requires_profiles`, `owner`.
 -   [ ] `status` is appropriate (`draft` / `review` until TWG acceptance, then `accepted`).
 -   [ ] `schema` and `spec` paths match files in the PR.
+-   [ ] `requires_profiles` lists every extension whose object type the schema names (OCIP-0001
+        §5). A coalition profile lists coalition profiles only.
 
 ## Producer and consumer conformance
 
