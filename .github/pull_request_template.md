@@ -17,6 +17,7 @@
 - [ ] No duplicate `(id, version)`
 - [ ] Small, composable scope; dependencies in `requires_profiles` if any
 - [ ] Spec documents **no economic effect** on the cap table
+- [ ] Spec starts with a plain-language Overview (what it is, who it is for, when to use and not use it, short example, compatibility statement)
 
 ### Schema and data
 

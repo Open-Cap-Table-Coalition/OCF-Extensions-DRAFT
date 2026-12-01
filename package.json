@@ -5,6 +5,7 @@
   "type": "module",
   "description": "OCF coalition profile and vendor extension registry (draft)",
   "scripts": {
+    "prepare": "node scripts/fetch-ocf-schemas.mjs",
     "test": "node --experimental-vm-modules --no-warnings ./node_modules/jest/bin/jest.js",
     "validate:registry": "node lib/run-registry-checks.mjs"
   },
