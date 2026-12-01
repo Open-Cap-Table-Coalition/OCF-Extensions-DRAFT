@@ -10,10 +10,19 @@ ruleset_name="Protect main"
 
 repo="${1:-$(gh repo view --json nameWithOwner --jq .nameWithOwner)}"
 
+# The listing includes organization rulesets unless told otherwise. Only this repository's own
+# ruleset may be updated here.
 existing_id="$(
-    gh api "repos/${repo}/rulesets" --paginate \
-        --jq ".[] | select(.name == \"${ruleset_name}\") | .id"
+    gh api "repos/${repo}/rulesets?includes_parents=false" --paginate \
+        --jq ".[] | select(.name == \"${ruleset_name}\" and .source_type == \"Repository\") | .id"
 )"
+
+case "${existing_id}" in
+*$'\n'*)
+    echo "More than one repository ruleset is named \"${ruleset_name}\" on ${repo}; remove the extras first" >&2
+    exit 1
+    ;;
+esac
 
 if [ -n "${existing_id}" ]; then
     gh api --method PUT "repos/${repo}/rulesets/${existing_id}" --input "${ruleset_file}" >/dev/null
