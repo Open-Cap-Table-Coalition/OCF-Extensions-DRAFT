@@ -317,6 +317,32 @@ describe("run-registry-history-check CLI", () => {
     expect(result.stderr).toMatch(/--base/);
   });
 
+  test("exits 2 when the base ref is not a commit", () => {
+    const result = run("--base", "no-such-ref");
+    expect(result.status).toBe(2);
+    expect(result.stderr).toMatch(/no-such-ref/);
+    expect(result.stderr).toMatch(/usage:/);
+  });
+
+  test("exits 1 without a usage message when the check itself cannot run", () => {
+    // Point git at a repository whose base registry.json cannot be read. The command line is fine.
+    const { dir, git } = makeRepo();
+    try {
+      const blob = git("rev-parse", "HEAD:registry.json").toString().trim();
+      fs.rmSync(join(dir, ".git", "objects", blob.slice(0, 2), blob.slice(2)));
+      const result = spawnSync(process.execPath, [CLI, "--base", "HEAD"], {
+        cwd: REPO_ROOT,
+        encoding: "utf8",
+        env: { ...process.env, GIT_DIR: join(dir, ".git") },
+      });
+      expect(result.status).toBe(1);
+      expect(result.stderr).toMatch(/cannot read registry\.json/);
+      expect(result.stderr).not.toMatch(/usage:/);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   test("exits 0 against this repository's own HEAD", () => {
     const result = run("--base", "HEAD");
     expect(result.stderr).toBe("");
