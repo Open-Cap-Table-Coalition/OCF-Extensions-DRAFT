@@ -1,15 +1,19 @@
 # OCF Extensions registry
 
 This repository is the registry of Open Cap Format extensions defined by
-[OCIP-0001](https://github.com/Open-Cap-Table-Coalition/Technical-Working-Group/blob/main/OCIP/proposals/0001-ocf-extension-architecture.md):
-coalition profiles (`ocf.*`) and vendor extensions (`com.<vendor>.*`). It holds registry data and
-the checks that gate it.
+[OCIP-0001](./OCIP/proposals/0001-ocf-extension-architecture.md): coalition profiles (`ocf.*`) and
+vendor extensions (`com.<vendor>.*`). It holds the canonical copy of OCIP-0001, the registry data,
+and the checks that gate it.
 
-OCIP-0001 is the source of truth for what the registry means. `README.md`, `CONTRIBUTING.md`, and
-`CHECKLIST.md` describe how this repository applies it. Read them before changing a rule.
+OCIP-0001 is the source of truth for what the registry means. The copy in the
+Technical-Working-Group repository is out of date; do not rely on it. `README.md`,
+`CONTRIBUTING.md`, and `CHECKLIST.md` describe how this repository applies OCIP-0001. Read them
+before changing a rule.
 
 ## Layout
 
+- `OCIP/proposals/0001-ocf-extension-architecture.md`: OCIP-0001, the normative architecture and
+  validator rules.
 - `registry.json`: the registry index. One row per `(id, version)`.
 - `registry.schema.json`: the shape of `registry.json`.
 - `profiles/<id>/<version>/schema.json`: the JSON Schema for each row, coalition and vendor alike.
@@ -63,3 +67,6 @@ Run `npm test` and the history check before saying a change is ready.
 All changes go through a pull request from a branch. Do not commit to `main`. Fetch before
 starting work: other contributors merge here, and open pull requests may depend on the current
 layout.
+
+A change to OCIP-0001 goes in its own pull request, separate from registry content and from gate
+changes.
