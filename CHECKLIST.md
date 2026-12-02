@@ -19,6 +19,7 @@ verify each item manually (human-checkable gates).
 ## Schema
 
 -   [ ] `profiles/<id>/<version>/schema.json` uses JSON Schema **draft-07**.
+-   [ ] Referenceable records follow the [OCIP-0001 §5 object type conventions](OCIP/proposals/0001-ocf-extension-architecture.md#5-file-placement-and-cross-references).
 -   [ ] Record types use `additionalProperties: false` unless the spec documents otherwise.
 -   [ ] `$ref` to OCF types use stable `$id` URIs; validators resolve them from the OCF bundle for
         `ocf_version`.

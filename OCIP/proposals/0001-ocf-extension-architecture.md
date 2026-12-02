@@ -253,18 +253,28 @@ via `ObjectReference` (`object_type`, `object_id`) as defined in v1. An extensio
 reference a record of its own extension, or of another extension declared in the same manifest (see
 _Extension object types_ below). OCF schema records never reference extensions.
 
-**Extension object types.** An extension schema defines an object type when it defines a record
-that has both an `object_type` (a `const` or an `enum`) and an `id` of its own, for example
-`TX_STOCK_HOLD` in `ocf.stock-hold`. A reference narrowed to one object type, such as the `target`
-of the worked example, defines no object type.
+**Extension object types.** A referenceable record is the payload root or an item in a named
+top-level array. Its schema requires a string `id` and an `object_type`, directly or through OCF
+composition. A concrete record declares its names with a string `const` or a string `enum` at
+`properties.object_type`. Every listed name is reserved even when a collection is empty or a
+validation branch narrows the enum. Conditions and dependencies validate the payload. A type
+declaration belongs on the record itself.
+
+A record schema can be inline or referenced within the profile schema. An OCF file-style list of
+record references can select among shapes, and a version dispatcher can reference bundled versions.
+A rename uses the OCF compatibility wrapper and the replacement’s enum of old and new names.
+Either name then identifies the same record. For example, the stock-hold profile’s named arrays
+reference its two record definitions. The worked example’s `target` narrows an `ObjectReference`.
+Its containing annotation has an ID and declares no type of its own.
+See the [OCF design patterns](https://github.com/Open-Cap-Table-Coalition/Open-Cap-Format-OCF/blob/main/docs/explainers/DesignPatterns.md).
 
 -   An extension file holds only the records that its own extension's schema defines. It never
     holds an OCF schema record or a record of another extension.
 -   When a validator checks a package's extensions, a reference in an extension file may name an
     OCF schema object type, or an object type defined by the schema of an extension the manifest
-    declares. The reference must name an object of that type that exists in the package. A
-    validator learns an extension's object types from its registered schema, so an extension that
-    is not in the registry contributes none.
+    declares. The reference must name an object of that type that exists in the package, regardless
+    of file or declaration order. A validator learns each extension’s types from its registered
+    schema. An unregistered extension contributes none.
 -   An extension whose schema names an object type that another extension defines depends on that
     extension, and its registry row lists that extension in `requires_profiles` (§3, §10). A schema
     names an object type when it narrows a reference to it, as the `target` of the worked example
@@ -807,6 +817,8 @@ loads `transfer-reasons.json` and can resolve a structured reason per stock tran
     to extension records (§6). The accepted-only option also covers `rejected` and unregistered
     coalition profiles, and leaves vendor extensions alone (§7). Recorded that this repository holds
     the OCIP, and where the proposal template is (§12).
+-   2026-12-01 — Specified the record locations and OCF declaration patterns used to resolve extension
+    references (§5).
 
 ## Status
 
