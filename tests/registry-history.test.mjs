@@ -147,6 +147,36 @@ describe("assertRegistryHistory", () => {
     expect(violationsForRowChange(baseRow, { ...baseRow, [field]: value })).toEqual([]);
   });
 
+  const graduation = { ocf: true, version: "1.5.0", object_types: ["TEST"] };
+  const graduated = { ...baseRow, status: "superseded", superseded_by: graduation };
+
+  test("accepts publishing a graduation decision", () => {
+    expect(violationsForRowChange({ ...baseRow, status: "accepted" }, graduated)).toEqual([]);
+  });
+
+  test.each([null, undefined, { ...graduation, version: "1.6.0" }, { ...graduation, object_types: [] }])(
+    "rejects rewriting a published graduation as %j",
+    (pointer) => {
+      const errors = violationsForRowChange(graduated, { ...graduated, superseded_by: pointer });
+      expect(errors).toEqual([expect.stringMatching(/superseded_by.*immutable/)]);
+    }
+  );
+
+  test.each([
+    ["9007199254740992", "9007199254740993", false],
+    ["1e-400", "0", false],
+    ["1e9007199254740992", "1e9007199254740993", false],
+    ["1.2345000000000000001", "1.2345", false],
+    ["9007199254740993", "90071992547409930.0e-1", true],
+    ["-0e200", "0", true],
+    ["1", '"1"', false],
+  ])("compares schema numbers %s and %s exactly", (before, after, equal) => {
+    const registry = registryOf(baseRow);
+    const files = (value) => filesOf({ [SCHEMA_PATH]: `{"const":${value}}` });
+    const errors = assertRegistryHistory(registry, registry, files(before), files(after));
+    expect(errors).toHaveLength(equal ? 0 : 1);
+  });
+
   test.each(["draft", "review", "accepted", "deprecated", "superseded", "rejected"])(
     "rejects editing the schema file of a %s row",
     (status) => {
@@ -266,6 +296,27 @@ describe("checkRegistryHistory against a git base", () => {
     expect(result.violations[0]).toMatch(/schema.*immutable/);
   });
 
+  test.each(["registry.json", SCHEMA_PATH, "profiles"])(
+    "rejects a working-tree symlink at %s even on first publication",
+    async (path) => {
+      const { dir } = newRepo();
+      fs.renameSync(join(dir, path), join(dir, "target"));
+      fs.symlinkSync(join(dir, "target"), join(dir, path));
+      await expect(checkRegistryHistory("before-registry", dir)).rejects.toThrow(/regular file/);
+    }
+  );
+
+  test.each(["registry.json", SCHEMA_PATH])("rejects a base symlink at %s", async (path) => {
+    const { dir, git } = newRepo();
+    fs.renameSync(join(dir, path), join(dir, "target"));
+    fs.symlinkSync(join(dir, "target"), join(dir, path));
+    git("add", ".");
+    git("commit", "--quiet", "-m", "link");
+    fs.unlinkSync(join(dir, path));
+    fs.renameSync(join(dir, "target"), join(dir, path));
+    await expect(checkRegistryHistory("HEAD", dir)).rejects.toThrow(/regular file/);
+  });
+
   test("passes with a note when the base predates registry.json", async () => {
     const { dir } = newRepo();
     const result = await checkRegistryHistory("before-registry", dir);
@@ -343,9 +394,29 @@ describe("run-registry-history-check CLI", () => {
     }
   });
 
-  test("exits 0 against this repository's own HEAD", () => {
-    const result = run("--base", "HEAD");
-    expect(result.stderr).toBe("");
-    expect(result.status).toBe(0);
+  test("exits 1 when Git cannot execute", () => {
+    const result = spawnSync(process.execPath, [CLI, "--base", "HEAD"], {
+      encoding: "utf8",
+      env: { ...process.env, PATH: "" },
+    });
+    expect(result.status).toBe(1);
+    expect(result.stderr).toMatch(/ENOENT/);
+    expect(result.stderr).not.toMatch(/usage:/);
+  });
+
+  test("exits 0 against an unchanged published fixture", () => {
+    const { dir } = makeRepo();
+    try {
+      fs.cpSync(join(REPO_ROOT, "lib"), join(dir, "lib"), { recursive: true });
+      fs.symlinkSync(join(REPO_ROOT, "node_modules"), join(dir, "node_modules"), "dir");
+      const result = spawnSync(process.execPath, ["lib/run-registry-history-check.mjs", "--base", "HEAD"], {
+        cwd: dir, encoding: "utf8",
+      });
+      expect(result.stderr).toBe("");
+      expect(result.status).toBe(0);
+      expect(result.stdout).toBe("OK registry history against HEAD\n");
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

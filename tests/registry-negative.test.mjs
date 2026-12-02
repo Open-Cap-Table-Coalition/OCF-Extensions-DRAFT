@@ -53,6 +53,15 @@ describe("assertRegistryInvariants negative cases", () => {
     expect(v.some((m) => m.includes("missing on disk"))).toBe(true);
   });
 
+  test.each([
+    [[], true], [["TX_HOLD"], true], [["TX_HOLD", "TX_HOLD"], false], [[""], false],
+  ])("validates graduated object_types %j", async (object_types, expected) => {
+    const superseded_by = { ocf: true, version: "1.5.0", object_types };
+    const profiles = [{ ...baseRow, status: "superseded", superseded_by }];
+    const { ok } = await validateRegistryAgainstSchema({ version: "1.0.0", profiles }, REPO_ROOT);
+    expect(ok).toBe(expected);
+  });
+
   test("rejects junk semver in schema validation", async () => {
     const registry = {
       version: "1.0.0foo",

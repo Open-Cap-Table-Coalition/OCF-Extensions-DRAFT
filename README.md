@@ -75,7 +75,9 @@ either name. Prefer `with-profiles/` for new extensions.
   the base branch (`lib/registry-history.mjs`). It fails if a row is removed, if a row's status
   moves backward in the lifecycle or out of `rejected`, or if a published row's schema file,
   `schema` path, `requires_ocf`, `min_ocf_version`, or `requires_profiles` changes. This applies
-  from the moment a row is merged, including `draft` rows.
+  from the moment a row is merged, including `draft` rows. A published OCF graduation pointer
+  and the replacement pointer on a superseded row are immutable. The registry and its schemas
+  must be regular files reached without symlinks.
 - **Branch ruleset.** [`.github/rulesets/main.json`](./.github/rulesets/main.json) requires a pull
   request, an approval from the Technical Working Group team
   ([`CODEOWNERS`](./.github/CODEOWNERS)) by someone other than the last pusher, and a passing
