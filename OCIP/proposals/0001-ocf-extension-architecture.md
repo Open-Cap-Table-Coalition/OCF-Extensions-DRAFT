@@ -461,6 +461,10 @@ issue and pull request in the OCF repository (§12). The graduation process:
    Omit `object_types` or use `[]` for a fields-only graduation. Only listed names qualify for
    the §5 exception. The published graduation pointer is immutable.
 
+   Type-specific graduation is pending a registry schema update to accept and validate
+   `object_types`. Until that update lands, omit this unsupported property for fields-only
+   graduation; the §5 type-overlap exception cannot yet be used in this registry.
+
 This is the schema.org `pending` → core pattern applied to the OCF schema: extensions are the farm
 system for future schema releases, not a permanent ghetto.
 
