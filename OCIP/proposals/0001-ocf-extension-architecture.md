@@ -124,15 +124,15 @@ Each object in `profiles` has:
 | `description`       | no       | One-line summary.                                                                                                                    |
 | `spec`              | no       | Path to the profile's human-readable spec in the registry repository (`specs/<id>.md`).                                              |
 | `created`           | no       | Date the registry row was first added (`YYYY-MM-DD`).                                                                                |
-| `superseded_by`     | no       | `null`, or `{ "id", "version" }` of the replacement profile, or `{ "ocf": true, "version" }` when promoted into the OCF schema (§9). |
+| `superseded_by`     | no       | `null`, or `{ "id", "version" }` of the replacement profile, or an OCF graduation pointer (§9).                                      |
 
 `status` is one of `draft`, `review`, `accepted`, `deprecated`, `superseded`, `rejected`, `vendor`.
 Coalition profiles use the first six. A vendor extension that opts into the registry uses `vendor`
 (that status is not an OCIP lifecycle state and is not a conformance target). `rejected` is
 terminal: the proposal was not adopted; the id remains reserved for citation.
 
-A profile that depends on another declares that dependency only here. A profile whose schema names
-an object type that another extension defines depends on that extension and lists it (§5). A
+A profile declares its dependencies here. If a named reference needs an extension on any OCF
+release the profile supports, its registry row lists that extension (§5). A
 coalition profile lists coalition profiles only. Example: a later profile that requires structured
 transfer reasons would carry:
 
@@ -275,11 +275,13 @@ See the [OCF design patterns](https://github.com/Open-Cap-Table-Coalition/Open-C
     declares. The reference must name an object of that type that exists in the package, regardless
     of file or declaration order. A validator learns each extension’s types from its registered
     schema. An unregistered extension contributes none.
--   An extension whose schema names an object type that another extension defines depends on that
-    extension, and its registry row lists that extension in `requires_profiles` (§3, §10). A schema
-    names an object type when it narrows a reference to it, as the `target` of the worked example
-    narrows to `TX_STOCK_TRANSFER`. A reference that the schema leaves open to any object type
-    creates no dependency, and it may name a record of any extension the manifest declares. A
+-   A schema names an object type when it narrows a reference to it, as the worked example's
+    `target` narrows to `TX_STOCK_TRANSFER`. If any release allowed by the profile's
+    `requires_ocf` needs another extension to supply that type, the registry row lists the
+    extension in `requires_profiles` (§3, §10). A profile spanning a type's graduation therefore
+    lists its provider. If every supported OCF release supplies the graduated type, referencing
+    it in an OCF file creates no extension dependency. An open reference creates no dependency
+    and may name a record of any extension the manifest declares. A
     coalition profile depends on coalition profiles only, so its schema does not name a vendor
     extension's object type.
 -   An OCF schema object type that has an older and a newer name is one object type: the name of a
@@ -289,12 +291,11 @@ See the [OCF design patterns](https://github.com/Open-Cap-Table-Coalition/Open-C
 -   OCF schema files accept OCF schema object types only. An extension record in an OCF schema
     file, and an OCF schema record that references an extension record, are both errors (§7).
 -   An extension must not define an object type that the OCF schema defines, or that another
-    extension declared in the same manifest defines. Graduation is the one exception (§9). When a
-    profile's registry row carries `superseded_by` `{ "ocf": true, "version": "<V>" }` and the
-    document's `ocf_version` is at or above `<V>` (compared as in §10), an object type that both
-    the profile and the OCF schema define is one object type, and the validator does not report
-    the overlap. A record of that type may be in the profile's files or in an OCF schema file, and
-    its id is unique across both.
+    extension declared in the same manifest defines. Graduation is the one exception (§9). For
+    each type named in the profile row's `superseded_by.object_types`, the profile and OCF schema
+    definitions denote one type when the document's `ocf_version` is at or above the pointer's
+    OCF version (§10). Its records may appear in profile files or OCF files, with ids unique
+    across both. Every unlisted overlap remains an error.
 
 **Economic-effect rule.** Separate files and one-way references are necessary, and they are not
 sufficient. A profile must not be the only record of a fact that changes holdings, quantities,
@@ -397,7 +398,7 @@ The OCF validator operates in three modes:
 | Circular `requires_profiles` dependency                                                                                                               | Error   | **Error**    | Error    |
 | Extension record references an `object_id` (or other id) with no matching `object_type` and id in the package (ids are unique per type; see §5)       | Error   | **Error**    | Error    |
 | Extension record references an object type that neither the OCF schema nor a declared extension defines                                               | Error   | **Error**    | Error    |
-| Extension defines an object type that the OCF schema or another declared extension defines (a graduated profile excepted; see §5)                     | Error   | **Error**    | Error    |
+| Extension defines an object type that the OCF schema or another declared extension defines (see §5 for the type-specific graduation exception)       | Error   | **Error**    | Error    |
 | OCF schema record references extension, or OCF schema file holds an extension record (dependency violation)                                           | Error   | **Error**    | Error    |
 | Record fails an economic-effect check defined by its profile spec                                                                                     | Error   | **Error**    | Error    |
 
@@ -453,10 +454,12 @@ issue and pull request in the OCF repository (§12). The graduation process:
 1. That OCIP proposes moving specific fields/types from a profile into the OCF schema.
 2. The OCIP specifies the migration path: how existing documents that declare the profile will still
    be valid (the profile becomes a no-op once its fields are in the schema, or the profile version
-   bumps with a `superseded_by` pointer). A profile that defines an object type the OCF schema now
-   defines stays valid under the graduation exception in §5.
-3. Once accepted, the fields are in the OCF schema and the profile row is marked `superseded` with
-   `superseded_by`: `{ "ocf": true, "version": "<ocf-semver>" }`.
+   bumps with a `superseded_by` pointer). Section 5 governs overlap for the promoted types.
+3. Once accepted, mark the row `superseded` and record the first OCF release and the exact object type
+   names promoted by the OCIP, for example
+   `"superseded_by": { "ocf": true, "version": "1.5.0", "object_types": ["TX_STOCK_HOLD"] }`.
+   Omit `object_types` or use `[]` for a fields-only graduation. Only listed names qualify for
+   the §5 exception. The published graduation pointer is immutable.
 
 This is the schema.org `pending` → core pattern applied to the OCF schema: extensions are the farm
 system for future schema releases, not a permanent ghetto.
@@ -471,7 +474,7 @@ Hard rules, enforced by the validator:
    reference an extension.
 2. **Extensions are additive.** An extension may not redefine, override, subtract, or rename an OCF
    schema field or type, and it may not define an object type that the OCF schema or another
-   declared extension defines (§5, which gives the one exception, for a graduated profile). It may
+   declared extension defines (§5, which gives the one exception, for a graduated type). It may
    only add new records, which reference OCF schema objects or the records of declared extensions.
 3. **Profiles do not change the computed cap table.** See the economic-effect rule in §5. That rule
    is enforced when the profile is reviewed. A generic document validator enforces it only when the
@@ -480,8 +483,8 @@ Hard rules, enforced by the validator:
 4. **Extensions may depend on other extensions.** Dependencies are declared on the registry entry as
    `requires_profiles` (see §3): an array of `{ "id", "version" }`, where `version` is a semver
    range. The validator checks that the manifest declares a satisfying version of each dependency.
-   An extension whose schema names an object type that another extension defines lists that
-   extension as a dependency (§5). A coalition profile lists coalition profiles only.
+   Apply §5 across the profile's supported OCF releases when identifying dependencies. A coalition
+   profile lists coalition profiles only.
 5. **No circular dependencies.** The dependency graph of profile ids is a DAG. The validator rejects
    a cycle.
 6. **OCF schema version floor.** Each profile declares `requires_ocf` as a semver range scoped to
@@ -670,19 +673,19 @@ name).
 
 ```json
 {
-    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$schema": "http://json-schema.org/draft-07/schema",
     "$id": "https://opencaptablecoalition.com/profiles/ocf.transfer-reason/1.0.0/schema.json",
     "title": "OCF Transfer Reason Profile 1.0.0",
     "type": "object",
     "properties": {
         "transfer_reasons": {
             "type": "array",
-            "items": { "$ref": "#/$defs/TransferReason" }
+            "items": { "$ref": "#/definitions/TransferReason" }
         }
     },
     "required": ["transfer_reasons"],
     "additionalProperties": false,
-    "$defs": {
+    "definitions": {
         "TransferReason": {
             "type": "object",
             "properties": {
