@@ -1,0 +1,9 @@
+{
+  "overlays": [
+    "with-profiles",
+    "invalid/conversion_missing_successor"
+  ],
+  "error_codes": [
+    "transfer_restriction_conversion_missing_successor_restriction"
+  ]
+}

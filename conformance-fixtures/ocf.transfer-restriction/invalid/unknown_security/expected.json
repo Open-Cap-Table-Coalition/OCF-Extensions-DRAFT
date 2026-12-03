@@ -1,0 +1,9 @@
+{
+  "overlays": [
+    "with-profiles",
+    "invalid/unknown_security"
+  ],
+  "error_codes": [
+    "transfer_restriction_unknown_security"
+  ]
+}

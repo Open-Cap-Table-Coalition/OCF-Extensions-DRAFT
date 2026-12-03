@@ -1,0 +1,27 @@
+{
+  "transfer_restrictions": [
+    {
+      "object_type": "TX_TRANSFER_RESTRICTION",
+      "id": "tr-dcp-sh",
+      "security_id": "sec-sh-lock",
+      "date": "2026-03-01",
+      "end_date": "2027-03-01",
+      "restriction_type": "DISTRIBUTION_COMPLIANCE_PERIOD",
+      "reason_text": "Regulation S distribution compliance period"
+    }
+  ],
+  "transfer_restriction_end_date_sets": [],
+  "transfer_permitted": [
+    {
+      "object_type": "TX_TRANSFER_PERMITTED",
+      "id": "tp-registration",
+      "date": "2026-05-01",
+      "restriction_id": "tr-dcp-sh",
+      "security_id": "sec-sh-lock",
+      "transfer_id": "tx-registered-transfer",
+      "basis": "REGISTRATION",
+      "reason_text": "Sale under an effective registration statement"
+    }
+  ],
+  "transfer_restriction_cancellations": []
+}

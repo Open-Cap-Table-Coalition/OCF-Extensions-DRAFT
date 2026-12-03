@@ -1,0 +1,9 @@
+{
+  "overlays": [
+    "with-profiles",
+    "invalid/permit_on_closed_restriction"
+  ],
+  "error_codes": [
+    "transfer_restriction_permit_on_closed_restriction"
+  ]
+}

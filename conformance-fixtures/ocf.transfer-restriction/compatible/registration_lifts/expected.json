@@ -1,0 +1,6 @@
+{
+  "overlays": [
+    "with-profiles",
+    "compatible/registration_lifts"
+  ]
+}

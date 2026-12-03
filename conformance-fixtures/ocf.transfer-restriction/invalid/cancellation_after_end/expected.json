@@ -1,0 +1,9 @@
+{
+  "overlays": [
+    "with-profiles",
+    "invalid/cancellation_after_end"
+  ],
+  "error_codes": [
+    "transfer_restriction_cancellation_after_end"
+  ]
+}
