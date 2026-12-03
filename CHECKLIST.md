@@ -27,8 +27,23 @@ verify each item manually (human-checkable gates).
 ## Sample data and validation
 
 -   [ ] At least one sample payload validates against the profile schema (included in fixtures).
--   [ ] Sample data runs through the OCF reference validator when the profile is declared on a
-        package (schema + manifest + semantic rules).
+-   [ ] A package that declares the profile passes the upstream `ocf` CLI with
+        `--include-extensions`, run against this branch (see below).
+
+To run the CLI, build `packages/cli` in a checkout of
+[Open-Cap-Format-OCF](https://github.com/Open-Cap-Table-Coalition/Open-Cap-Format-OCF) as its README
+describes. Fixtures are layered, so copy `base/`, the profile overlay, and one scenario into a
+single directory. Then run this from the root of this repository, after `npm ci` has fetched
+`vendor/ocf-schema/`:
+
+```sh
+node <OCF checkout>/packages/cli/cli.mjs validate <package dir> \
+  --schema-dir vendor/ocf-schema/schema --include-extensions --registry-dir .
+```
+
+The CLI checks the manifest, the registry row, the file checksums, and the profile schema. It does
+not run rules that only a profile's spec defines. Every `compatible/` scenario must pass. An
+`invalid/` scenario that breaks only a spec rule passes too; `npm test` is what checks those.
 
 ## Conformance fixtures
 
@@ -42,9 +57,9 @@ Under `conformance-fixtures/<id>/`:
 -   [ ] **`invalid/`** — scenarios that **fail** with documented error codes in `expected.json`.
 -   [ ] **`expected/`** (optional) — snapshots such as cap-table equivalence when applicable.
 
-Fixture automation must pass in CI (`npm test` in this repository). The local harness is required
-now; the coalition reference validator should load this registry once the optional
-`--include-extensions` flag ships.
+Fixture automation must pass in CI (`npm test` in this repository). The upstream `ocf` CLI loads
+this registry with `--include-extensions`, but it does not run a profile's spec-only rules, so the
+local harness stays required.
 
 ## Registry row
 

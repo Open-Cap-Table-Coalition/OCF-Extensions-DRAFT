@@ -65,13 +65,13 @@ Before you add or change an extension's schema, spec, or fixtures, and before yo
   is still landing there.
 - Read the current files, from a checkout or with `gh`. Do not work from memory of OCF.
 
-Then confirm the extension and OCF hold together, considered as a whole:
+Then confirm the extension and OCF hold together, considered as a whole. These checks add to
+`CHECKLIST.md`; they do not replace it:
 
 - Every `$ref` to an OCF type names a `$id` that exists at the pinned commit and in every release
   that `requires_ocf` admits.
 - Every typed reference names a real `object_type`, spelled as upstream spells it, and the fixtures'
-  references point at records of that type. A type that another extension supplies on any supported
-  release is listed in `requires_profiles` (OCIP-0001 §5).
+  references point at records of that type.
 - No `object_type` the extension defines is one that the OCF schema or another registered extension
   defines (OCIP-0001 §5, §10).
 - The extension is additive. It does not redefine, rename, restate, or contradict a core field or
@@ -83,17 +83,10 @@ Then confirm the extension and OCF hold together, considered as a whole:
   fields, and behavior.
 - The extension fits with the other registered extensions. Two extensions do not model the same
   fact in different ways.
-- A package that declares the extension passes the upstream CLI. Fixtures are layered, so copy
-  `base/`, the profile overlay, and one scenario into a single directory, then run the CLI from an
-  upstream checkout that has been built as its README describes:
 
-  ```sh
-  node <OCF checkout>/packages/cli/cli.mjs validate <package dir> \
-    --schema-dir vendor/ocf-schema/schema --include-extensions --registry-dir .
-  ```
-
-  Every `compatible/` scenario passes. An `invalid/` scenario may also pass here, because the CLI
-  does not run the rules that only a profile's spec defines.
+`CHECKLIST.md` requires a package that declares the extension to pass the upstream `ocf`
+CLI, and gives the command. Run it for every `compatible/` scenario. Do not tick that item because
+`npm test` passed.
 
 Say what you read and what you ran in the pull request description. If the extension only works
 after a change to the OCF schema or the CLI, stop and tell the user. That change is an upstream
