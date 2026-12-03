@@ -5,9 +5,8 @@ Public registry of versioned **coalition profiles** (`ocf.*`) and **vendor exten
 ships a JSON Schema, human-readable spec, and conformance fixtures.
 
 Normative architecture:
-[OCIP-0001: OCF extension architecture](https://github.com/Open-Cap-Table-Coalition/Technical-Working-Group/blob/main/OCIP/proposals/0001-ocf-extension-architecture.md)
-(the Technical-Working-Group repository is currently **private to working-group members**; use
-that link if you have access).
+[OCIP-0001: OCF extension architecture](./OCIP/proposals/0001-ocf-extension-architecture.md). This
+repository holds the canonical copy.
 
 ## Purpose
 
@@ -41,6 +40,7 @@ Coalition ids must use `ocf.*`. Vendor ids must use `com.<vendor>.*`.
 ## Repository layout
 
 ```
+OCIP/proposals/            # OCIP-0001, the normative architecture and validator rules
 registry.json              # Index (profiles array per OCIP-0001)
 registry.schema.json
 profiles/<id>/<version>/schema.json
@@ -71,11 +71,33 @@ either name. Prefer `with-profiles/` for new extensions.
 - A profile schema’s **`$id` URI is a stable identifier**, not a live download URL. Reference
   validators resolve OCF type `$ref`s from the OCF schema bundle pinned for that run.
 
+## How `main` is gated
+
+- **History check.** On every pull request, CI compares `registry.json` and the schema files with
+  the base branch (`lib/registry-history.mjs`). It fails if a row is removed, if a row's status
+  moves backward in the lifecycle or out of `rejected`, or if a published row's schema file,
+  `schema` path, `requires_ocf`, `min_ocf_version`, or `requires_profiles` changes. This applies
+  from the moment a row is merged, including `draft` rows. A published OCF graduation pointer
+  and the replacement pointer on a superseded row are immutable. The registry and its schemas
+  must be regular files reached without symlinks.
+- **Branch ruleset.** [`.github/rulesets/main.json`](./.github/rulesets/main.json) requires a pull
+  request, an approval from the Technical Working Group team
+  ([`CODEOWNERS`](./.github/CODEOWNERS)) by someone other than the last pusher, and a passing
+  `test` job on an up-to-date branch. It blocks force pushes and deletion, with no bypass for
+  admins. Maintainers apply it with `scripts/apply-ruleset.sh` after editing the file.
+
+A pull request runs its own copy of the checks, so a change to `lib/`, `tests/`, or `.github/` can
+weaken the gate. Review those changes separately from registry content.
+
 ## Validator consumption
 
-The OCF **reference validator** will support an optional flag (for example `--include-draft-extensions`)
+The OCF **reference validator** will support an optional flag (for example `--include-extensions`)
 to load `registry.json` from this repository over HTTPS, resolve schema paths, and validate profile
-payloads. Default validator behavior remains unchanged when the flag is off.
+payloads. Default validator behavior remains unchanged when the flag is off. A coalition profile
+whose registry status is not `accepted` validates with a warning, except that strict mode rejects a
+`rejected` one. A second option (for example `--accepted-only`) makes every such profile an error,
+along with a coalition profile that is not in the registry. See
+[OCIP-0001 §7](./OCIP/proposals/0001-ocf-extension-architecture.md).
 
 ## Contributing
 
