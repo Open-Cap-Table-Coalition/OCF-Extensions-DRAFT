@@ -3,7 +3,7 @@
 **Status:** Draft for OCF TWG (Nov 12, 2026)  
 **Author:** Thibauld Favre  
 **Related:**
-[OCIP-0001](https://github.com/Open-Cap-Table-Coalition/Technical-Working-Group/blob/main/OCIP/proposals/0001-ocf-extension-architecture.md),
+[OCIP-0001](../OCIP/proposals/0001-ocf-extension-architecture.md),
 [OCF-Composed-Schemas#300](https://github.com/Open-Cap-Table-Coalition/OCF-Composed-Schemas/issues/300)
 (transfer correlation)
 
