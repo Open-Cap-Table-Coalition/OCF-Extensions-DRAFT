@@ -38,9 +38,72 @@ node lib/run-registry-history-check.mjs --base origin/main    # what CI adds on 
 
 Run `npm test` and the history check before saying a change is ready.
 
+## Upstream OCF
+
+An extension is only meaningful together with the OCF release it extends. The checks in this
+repository validate an extension against its own schema and a pinned OCF tree. They do not tell you
+whether the extension and OCF make sense as one format. That is your job, and it starts with reading
+upstream.
+
+Upstream is [Open-Cap-Format-OCF](https://github.com/Open-Cap-Table-Coalition/Open-Cap-Format-OCF):
+
+- `schema/`: the core objects, types, enums, and files that an extension refers to.
+- `packages/cli`: the `ocf` command. `ocf validate --include-extensions` checks a package's declared
+  extensions against this registry. Its `README.md` states what it checks.
+- `docs/explainers/DesignPatterns.md`: how OCF schemas declare object types, compose, and version.
+- `samples/` and `docs/schema_markdown/`: the example package and the generated schema docs.
+
+Before you add or change an extension's schema, spec, or fixtures, and before you review one:
+
+- Read the upstream schema for every core object, type, and enum the extension references,
+  annotates, or sits beside. Read the neighbors too: an extension about transfers needs the other
+  transfer and cancellation transactions, not just the one it points at.
+- Read how the CLI validates extensions: `packages/cli/README.md` and the code under
+  `packages/cli/lib/` it describes.
+- Read them at upstream `main` and at the commit in `vendor/ocf-schema-pin.json`. Check the open
+  upstream pull requests that touch the manifest schema or `packages/cli`, because extension support
+  is still landing there.
+- Read the current files, from a checkout or with `gh`. Do not work from memory of OCF.
+
+Then confirm the extension and OCF hold together, considered as a whole:
+
+- Every `$ref` to an OCF type names a `$id` that exists at the pinned commit and in every release
+  that `requires_ocf` admits.
+- Every typed reference names a real `object_type`, spelled as upstream spells it, and the fixtures'
+  references point at records of that type. A type that another extension supplies on any supported
+  release is listed in `requires_profiles` (OCIP-0001 §5).
+- No `object_type` the extension defines is one that the OCF schema or another registered extension
+  defines (OCIP-0001 §5, §10).
+- The extension is additive. It does not redefine, rename, restate, or contradict a core field or
+  type. If OCF already records the fact, the extension uses the core field instead of adding its
+  own.
+- The extension follows OCF's conventions: OCF's own types for dates, numerics, and monetary
+  amounts, its `id`, `object_type`, and `comments` fields, and its enum and naming style.
+- The spec and fixtures describe core objects as they are upstream: the same names, required
+  fields, and behavior.
+- The extension fits with the other registered extensions. Two extensions do not model the same
+  fact in different ways.
+- A package that declares the extension passes the upstream CLI. Fixtures are layered, so copy
+  `base/`, the profile overlay, and one scenario into a single directory, then run the CLI from an
+  upstream checkout that has been built as its README describes:
+
+  ```sh
+  node <OCF checkout>/packages/cli/cli.mjs validate <package dir> \
+    --schema-dir vendor/ocf-schema/schema --include-extensions --registry-dir .
+  ```
+
+  Every `compatible/` scenario passes. An `invalid/` scenario may also pass here, because the CLI
+  does not run the rules that only a profile's spec defines.
+
+Say what you read and what you ran in the pull request description. If the extension only works
+after a change to the OCF schema or the CLI, stop and tell the user. That change is an upstream
+issue and pull request, not something to work around here.
+
 ## Rules for registry content
 
 - Follow `CHECKLIST.md` for every row added or updated.
+- Do the upstream reading and the coherence checks in [Upstream OCF](#upstream-ocf) for every row
+  added or updated. Passing `npm test` is not enough.
 - Never remove a row, and never reuse an `(id, version)`.
 - Never edit a merged row's schema file, `schema` path, `requires_ocf`, `min_ocf_version`, or
   `requires_profiles`. This holds for `draft` rows too. Add a new version instead.
@@ -70,3 +133,20 @@ layout.
 
 A change to OCIP-0001 goes in its own pull request, separate from registry content and from gate
 changes.
+
+## After a registry row is added
+
+A new registry row leaves work owed upstream. Once the pull request that adds an `(id, version)` is
+merged, make sure Open-Cap-Format-OCF has an issue that asks for both of these:
+
+- examples of the extension in upstream's example data (`samples/`), and
+- regenerated OCF documentation (`npm run docs:generate`, which writes `docs/schema_markdown/`), so
+  that the published docs cover it.
+
+Search upstream issues for the extension id first. If there is none, open one issue per
+`(id, version)` with `gh issue create -R Open-Cap-Table-Coalition/Open-Cap-Format-OCF`. Link the
+merged registry pull request, the spec, and the schema at the merge commit, and link the issue back
+from the registry pull request.
+
+In the pull request that adds the row, say in the description that this upstream issue is owed. If
+you find a merged row with no upstream issue, open the issue then, and tell the user.
