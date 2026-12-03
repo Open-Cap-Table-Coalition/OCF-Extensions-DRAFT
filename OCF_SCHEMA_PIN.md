@@ -24,7 +24,7 @@ that tree.
 The pinned tree does not yet include manifest `profiles`, `profile_files`, `vendor_extensions`, and
 `vendor_extension_files`. Before tests run, `scripts/fetch-ocf-schemas.mjs` copies the pending schemas from
 [`vendor/ocip-pending/`](./vendor/ocip-pending/) into the fetched OCF tree. This matches
-[OCIP-0001 §4](https://github.com/Open-Cap-Table-Coalition/Technical-Working-Group/blob/main/OCIP/proposals/0001-ocf-extension-architecture.md)
+[OCIP-0001 §4](./OCIP/proposals/0001-ocf-extension-architecture.md)
 and will be removed once coalition `main` (or a release tag) includes those fields natively.
 
 The overlay is a copy of the two schemas in

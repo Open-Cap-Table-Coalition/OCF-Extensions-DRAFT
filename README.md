@@ -5,9 +5,8 @@ Public registry of versioned **coalition profiles** (`ocf.*`) and **vendor exten
 ships a JSON Schema, human-readable spec, and conformance fixtures.
 
 Normative architecture:
-[OCIP-0001: OCF extension architecture](https://github.com/Open-Cap-Table-Coalition/Technical-Working-Group/blob/main/OCIP/proposals/0001-ocf-extension-architecture.md)
-(the Technical-Working-Group repository is currently **private to working-group members**; use
-that link if you have access).
+[OCIP-0001: OCF extension architecture](./OCIP/proposals/0001-ocf-extension-architecture.md). This
+repository holds the canonical copy.
 
 ## Purpose
 
@@ -39,6 +38,7 @@ Coalition ids must use `ocf.*`. Vendor ids must use `com.<vendor>.*`.
 ## Repository layout
 
 ```
+OCIP/proposals/            # OCIP-0001, the normative architecture and validator rules
 registry.json              # Index (profiles array per OCIP-0001)
 registry.schema.json
 profiles/<id>/<version>/schema.json
@@ -89,9 +89,13 @@ weaken the gate. Review those changes separately from registry content.
 
 ## Validator consumption
 
-The OCF **reference validator** will support an optional flag (for example `--include-draft-extensions`)
+The OCF **reference validator** will support an optional flag (for example `--include-extensions`)
 to load `registry.json` from this repository over HTTPS, resolve schema paths, and validate profile
-payloads. Default validator behavior remains unchanged when the flag is off.
+payloads. Default validator behavior remains unchanged when the flag is off. A coalition profile
+whose registry status is not `accepted` validates with a warning, except that strict mode rejects a
+`rejected` one. A second option (for example `--accepted-only`) makes every such profile an error,
+along with a coalition profile that is not in the registry. See
+[OCIP-0001 §7](./OCIP/proposals/0001-ocf-extension-architecture.md).
 
 ## Contributing
 

@@ -19,6 +19,7 @@ verify each item manually (human-checkable gates).
 ## Schema
 
 -   [ ] `profiles/<id>/<version>/schema.json` uses JSON Schema **draft-07**.
+-   [ ] Referenceable records follow the [OCIP-0001 §5 object type conventions](OCIP/proposals/0001-ocf-extension-architecture.md#5-file-placement-and-cross-references).
 -   [ ] Record types use `additionalProperties: false` unless the spec documents otherwise.
 -   [ ] `$ref` to OCF types use stable `$id` URIs; validators resolve them from the OCF bundle for
         `ocf_version`.
@@ -43,7 +44,7 @@ Under `conformance-fixtures/<id>/`:
 
 Fixture automation must pass in CI (`npm test` in this repository). The local harness is required
 now; the coalition reference validator should load this registry once the optional
-`--include-draft-extensions` flag ships.
+`--include-extensions` flag ships.
 
 ## Registry row
 
@@ -51,6 +52,8 @@ now; the coalition reference validator should load this registry once the option
         `requires_ocf`, `min_ocf_version`, `requires_profiles`, `owner`.
 -   [ ] `status` is appropriate (`draft` / `review` until TWG acceptance, then `accepted`).
 -   [ ] `schema` and `spec` paths match files in the PR.
+-   [ ] `requires_profiles` lists every other extension needed to supply a named reference type on
+        any supported OCF release (OCIP-0001 §5). A coalition profile lists coalition profiles only.
 
 ## Producer and consumer conformance
 
@@ -61,4 +64,4 @@ now; the coalition reference validator should load this registry once the option
 ## Non-goals
 
 -   [ ] PR does **not** change core OCF schema or validator defaults.
--   [ ] PR does **not** relocate OCIP governance proposals into this repo.
+-   [ ] PR does **not** change the OCIP proposals under `OCIP/`; those are amended in their own PR.
