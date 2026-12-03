@@ -1,0 +1,9 @@
+{
+  "overlays": [
+    "with-profiles",
+    "invalid/date_before_issuance"
+  ],
+  "error_codes": [
+    "security_legend_date_before_issuance"
+  ]
+}

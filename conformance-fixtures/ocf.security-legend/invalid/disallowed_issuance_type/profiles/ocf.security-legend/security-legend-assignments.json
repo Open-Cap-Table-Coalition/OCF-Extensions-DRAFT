@@ -1,0 +1,13 @@
+{
+  "security_legend_assignments": [
+    {
+      "object_type": "SECURITY_LEGEND_ASSIGNMENT",
+      "id": "sla-other-001",
+      "date": "2024-01-15",
+      "security_id": "sec-other-001",
+      "legend_ids": [
+        "legend-regs"
+      ]
+    }
+  ]
+}

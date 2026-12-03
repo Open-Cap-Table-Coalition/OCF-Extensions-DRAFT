@@ -1,0 +1,9 @@
+{
+  "overlays": [
+    "with-profiles",
+    "invalid/unknown_security"
+  ],
+  "error_codes": [
+    "security_legend_unknown_security"
+  ]
+}

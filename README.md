@@ -25,6 +25,8 @@ Registered profiles:
 
 -   [`ocf.stock-hold` 1.0.0](./specs/ocf.stock-hold.md#overview) (draft) — record stop-transfer and
     settlement holds on stock without changing ownership.
+-   [`ocf.security-legend` 1.0.0](./specs/ocf.security-legend.md#overview) (draft) — attach restrictive
+    legend text to convertibles, warrants, and equity-compensation securities.
 
 ## Naming
 
