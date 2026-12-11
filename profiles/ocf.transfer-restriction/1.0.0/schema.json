@@ -41,6 +41,15 @@
       "type": "string",
       "enum": ["CONTRACTUAL_EXCEPTION"]
     },
+    "PermitBasis": {
+      "type": "string",
+      "enum": [
+        "REGULATION_S",
+        "REGISTRATION",
+        "EXEMPTION",
+        "CONTRACTUAL_EXCEPTION"
+      ]
+    },
     "TransferRestrictionRecord": {
       "type": "object",
       "properties": {
@@ -105,15 +114,7 @@
         "restriction_id": { "type": "string" },
         "security_id": { "type": "string" },
         "transfer_id": { "type": "string" },
-        "basis": {
-          "type": "string",
-          "enum": [
-            "REGULATION_S",
-            "REGISTRATION",
-            "EXEMPTION",
-            "CONTRACTUAL_EXCEPTION"
-          ]
-        },
+        "basis": { "$ref": "#/definitions/PermitBasis" },
         "reason_text": { "type": "string" },
         "reference": { "type": "string" }
       },
