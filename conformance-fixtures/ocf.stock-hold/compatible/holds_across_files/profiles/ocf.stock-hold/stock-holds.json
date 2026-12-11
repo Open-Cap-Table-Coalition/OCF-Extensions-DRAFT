@@ -1,0 +1,14 @@
+{
+  "stock_holds": [
+    {
+      "object_type": "TX_STOCK_HOLD",
+      "id": "hold-stop-x",
+      "security_id": "sec-sh-001",
+      "date": "2024-02-01",
+      "hold_type": "STOP_TRANSFER",
+      "reference": "ORDER-5",
+      "reason_text": "Pending legal review"
+    }
+  ],
+  "stock_hold_cancellations": []
+}

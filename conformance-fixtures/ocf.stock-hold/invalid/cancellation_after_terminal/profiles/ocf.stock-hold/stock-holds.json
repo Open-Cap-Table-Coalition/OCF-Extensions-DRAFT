@@ -7,7 +7,7 @@
       "date": "2024-02-01",
       "hold_type": "REGISTER_SETTLEMENT",
       "reference": "SETTLE-X",
-      "reason_text": "Settlement hold before partial transfer",
+      "reason_text": "Settlement hold before a partial transfer",
       "quantity": "50"
     }
   ],
@@ -18,7 +18,7 @@
       "date": "2024-03-15",
       "hold_id": "hold-settle-closed",
       "security_id": "sec-sh-001",
-      "reason_text": "Cancel after security consumed"
+      "reason_text": "Cancel after the security was consumed"
     }
   ]
 }

@@ -1,0 +1,15 @@
+{
+  "stock_holds": [
+    {
+      "object_type": "TX_STOCK_HOLD",
+      "id": "hold-too-big",
+      "security_id": "sec-sh-010",
+      "date": "2024-03-01",
+      "hold_type": "REGISTER_SETTLEMENT",
+      "reference": "SETTLE-NEW",
+      "reason_text": "Over quantity: an issuance on the split date is not scaled by that split",
+      "quantity": "150"
+    }
+  ],
+  "stock_hold_cancellations": []
+}

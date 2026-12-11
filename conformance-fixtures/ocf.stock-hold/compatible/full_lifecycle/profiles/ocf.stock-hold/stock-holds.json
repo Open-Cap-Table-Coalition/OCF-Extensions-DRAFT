@@ -2,59 +2,74 @@
   "stock_holds": [
     {
       "object_type": "TX_STOCK_HOLD",
-      "id": "hold-settle-1",
+      "id": "hold-settle-001",
       "security_id": "sec-sh-001",
       "date": "2024-02-01",
       "hold_type": "REGISTER_SETTLEMENT",
       "reference": "SETTLE-001",
-      "reason_text": "Books-and-records settlement hold",
-      "quantity": "50"
+      "reason_text": "Shares committed to trade 001; the transfer on 2024-02-15 settles it",
+      "quantity": "50",
+      "comments": [
+        "Ends with the settling transfer, not with a cancellation"
+      ]
     },
     {
       "object_type": "TX_STOCK_HOLD",
-      "id": "hold-pre-split",
+      "id": "hold-settle-002",
       "security_id": "sec-sh-001",
-      "date": "2024-04-01",
+      "date": "2024-02-10",
       "hold_type": "REGISTER_SETTLEMENT",
-      "reference": "SETTLE-PRE-SPLIT",
-      "reason_text": "Pre-split settlement (voided for quantity after class split)",
+      "reference": "SETTLE-002",
+      "reason_text": "Shares committed to trade 002",
       "quantity": "30"
     },
     {
       "object_type": "TX_STOCK_HOLD",
-      "id": "hold-stop-1",
-      "security_id": "sec-sh-001",
+      "id": "hold-settle-002-b",
+      "security_id": "sec-sh-002",
+      "date": "2024-02-15",
+      "hold_type": "REGISTER_SETTLEMENT",
+      "reference": "SETTLE-002",
+      "reason_text": "Trade 002 still pending; re-placed on the balance security",
+      "quantity": "30",
+      "previous_hold_id": "hold-settle-002"
+    },
+    {
+      "object_type": "TX_STOCK_HOLD",
+      "id": "hold-settle-002-c",
+      "security_id": "sec-sh-002",
+      "date": "2024-05-15",
+      "hold_type": "REGISTER_SETTLEMENT",
+      "reference": "SETTLE-002",
+      "reason_text": "Trade 002 re-placed in post-split share units",
+      "quantity": "60",
+      "previous_hold_id": "hold-settle-002-b"
+    },
+    {
+      "object_type": "TX_STOCK_HOLD",
+      "id": "hold-stop-001",
+      "security_id": "sec-sh-002",
       "date": "2024-06-01",
       "hold_type": "STOP_TRANSFER",
       "reference": "ORDER-2024-88",
       "reason_text": "Stop transfer per court order"
-    },
-    {
-      "object_type": "TX_STOCK_HOLD",
-      "id": "hold-post-split",
-      "security_id": "sec-sh-001",
-      "date": "2024-06-05",
-      "hold_type": "REGISTER_SETTLEMENT",
-      "reference": "SETTLE-POST",
-      "reason_text": "Post-split settlement in post-split share units",
-      "quantity": "80"
     }
   ],
   "stock_hold_cancellations": [
     {
       "object_type": "TX_STOCK_HOLD_CANCELLATION",
-      "id": "cancel-settle-1",
-      "date": "2024-02-15",
-      "hold_id": "hold-settle-1",
-      "security_id": "sec-sh-001",
-      "reason_text": "Settlement completed"
+      "id": "cancel-settle-002",
+      "date": "2024-05-20",
+      "hold_id": "hold-settle-002-c",
+      "security_id": "sec-sh-002",
+      "reason_text": "Trade 002 abandoned; the shares did not move"
     },
     {
       "object_type": "TX_STOCK_HOLD_CANCELLATION",
-      "id": "cancel-stop-1",
+      "id": "cancel-stop-001",
       "date": "2024-06-20",
-      "hold_id": "hold-stop-1",
-      "security_id": "sec-sh-001",
+      "hold_id": "hold-stop-001",
+      "security_id": "sec-sh-002",
       "reason_text": "Order lifted"
     }
   ]

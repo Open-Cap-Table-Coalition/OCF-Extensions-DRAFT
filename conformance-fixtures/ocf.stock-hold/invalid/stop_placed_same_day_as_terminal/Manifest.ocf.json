@@ -10,8 +10,8 @@
     "tax_ids": [],
     "comments": []
   },
-  "as_of": "2024-08-01",
-  "generated_at": "2024-08-01T12:00:00Z",
+  "as_of": "2024-06-01",
+  "generated_at": "2024-06-01T12:00:00Z",
   "stakeholders_files": [
     {
       "filepath": "Stakeholders.ocf.json",
@@ -51,14 +51,19 @@
   "transactions_files": [
     {
       "filepath": "Transactions.ocf.json",
-      "md5": "71be3745e78cc0328a94cebe38e950ce"
+      "md5": "a89002112880e78258361cd72be51ff8"
     }
   ],
-  "profiles": [{ "id": "ocf.stock-hold", "version": "1.0.0" }],
+  "profiles": [
+    {
+      "id": "ocf.stock-hold",
+      "version": "1.1.0"
+    }
+  ],
   "profile_files": [
     {
       "filepath": "profiles/ocf.stock-hold/stock-holds.json",
-      "md5": "00000000000000000000000000000000"
+      "md5": "0cd3130bb7fe070029106a78a3b03cd9"
     }
   ]
 }

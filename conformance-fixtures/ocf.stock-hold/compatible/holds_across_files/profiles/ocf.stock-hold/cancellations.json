@@ -1,0 +1,13 @@
+{
+  "stock_holds": [],
+  "stock_hold_cancellations": [
+    {
+      "object_type": "TX_STOCK_HOLD_CANCELLATION",
+      "id": "cancel-stop-x",
+      "date": "2024-03-01",
+      "hold_id": "hold-stop-x",
+      "security_id": "sec-sh-001",
+      "reason_text": "Review complete"
+    }
+  ]
+}

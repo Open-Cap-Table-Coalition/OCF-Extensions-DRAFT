@@ -1,0 +1,44 @@
+{
+  "stock_holds": [
+    {
+      "object_type": "TX_STOCK_HOLD",
+      "id": "hold-pre-split",
+      "security_id": "sec-sh-001",
+      "date": "2024-02-01",
+      "hold_type": "REGISTER_SETTLEMENT",
+      "reference": "SETTLE-PRE",
+      "reason_text": "Placed before the split; void from the split date",
+      "quantity": "50"
+    },
+    {
+      "object_type": "TX_STOCK_HOLD",
+      "id": "hold-s1-post",
+      "security_id": "sec-sh-001",
+      "date": "2024-03-01",
+      "hold_type": "REGISTER_SETTLEMENT",
+      "reference": "SETTLE-S1",
+      "reason_text": "Stated on the split date, so in post-split units (200 x 2)",
+      "quantity": "400"
+    },
+    {
+      "object_type": "TX_STOCK_HOLD",
+      "id": "hold-new-issue",
+      "security_id": "sec-sh-010",
+      "date": "2024-03-01",
+      "hold_type": "REGISTER_SETTLEMENT",
+      "reference": "SETTLE-NEW",
+      "reason_text": "Issued on the split date; its quantity is already post-split",
+      "quantity": "100"
+    }
+  ],
+  "stock_hold_cancellations": [
+    {
+      "object_type": "TX_STOCK_HOLD_CANCELLATION",
+      "id": "cancel-void",
+      "date": "2024-03-05",
+      "hold_id": "hold-pre-split",
+      "security_id": "sec-sh-001",
+      "reason_text": "Trade abandoned after the split"
+    }
+  ]
+}

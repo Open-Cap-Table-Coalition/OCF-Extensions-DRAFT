@@ -1,0 +1,6 @@
+{
+  "error_codes": [
+    "stock_hold_duplicate_id",
+    "stock_hold_terminal_during_stop"
+  ]
+}

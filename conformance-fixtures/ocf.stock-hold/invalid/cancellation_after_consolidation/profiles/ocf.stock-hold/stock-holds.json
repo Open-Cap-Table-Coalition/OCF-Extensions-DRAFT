@@ -1,0 +1,24 @@
+{
+  "stock_holds": [
+    {
+      "object_type": "TX_STOCK_HOLD",
+      "id": "hold-before-consolidation",
+      "security_id": "sec-sh-001",
+      "date": "2024-02-01",
+      "hold_type": "REGISTER_SETTLEMENT",
+      "reference": "SETTLE-C",
+      "reason_text": "Pending trade",
+      "quantity": "20"
+    }
+  ],
+  "stock_hold_cancellations": [
+    {
+      "object_type": "TX_STOCK_HOLD_CANCELLATION",
+      "id": "cancel-after-consolidation",
+      "date": "2024-03-15",
+      "hold_id": "hold-before-consolidation",
+      "security_id": "sec-sh-001",
+      "reason_text": "Too late"
+    }
+  ]
+}
