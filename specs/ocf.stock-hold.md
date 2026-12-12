@@ -99,20 +99,20 @@ split across several profile files; validation treats the profile's files as one
 
 Both records are built from OCF's own building blocks, the same way OCF builds its transactions:
 
-| Record                       | Composes                                                          | Adds                                                                        |
-| ---------------------------- | ----------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| `TX_STOCK_HOLD`              | OCF `Transaction` (`date`), `SecurityTransaction` (`security_id`) | `Hold` primitive; `quantity` (settlement only)                              |
-| `TX_STOCK_HOLD_CANCELLATION` | OCF `Transaction` (`date`), `SecurityTransaction` (`security_id`) | `HoldCancellation` primitive                                                |
-| both                         | `id` and `comments` from OCF `Object`                             | `object_type` declared on the record (`TX_STOCK_HOLD` / `..._CANCELLATION`) |
+| Record                       | Composes                                                          | Adds                                                                                         |
+| ---------------------------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `TX_STOCK_HOLD`              | OCF `Transaction` (`date`), `SecurityTransaction` (`security_id`) | `hold_type`, `reference`, `reason_text`, optional `previous_hold_id`; `quantity` (settlement) |
+| `TX_STOCK_HOLD_CANCELLATION` | OCF `Transaction` (`date`), `SecurityTransaction` (`security_id`) | `hold_id`, `reason_text`                                                                     |
+| both                         |                                                                   | `id` and `comments`, as OCF's `Object` declares them; `object_type` declared on the record   |
 
-`Hold` (`hold_type`, `reference`, `reason_text`, optional `previous_hold_id`) and `HoldCancellation`
-(`hold_id`, `reason_text`) are generic primitives with no `object_type`, like OCF's `Cancellation`
-primitive. A later warrant or convertible hold record can compose them unchanged.
+Each record lists its own fields. OCF's approved patterns give a profile's schema no primitives of
+its own: an object schema inherits only from OCF's primitives, and every schema of a profile is
+closed. A later warrant or convertible hold record declares the same hold fields.
 
-The records take only `id` and `comments` from OCF's `Object`, not the whole object, because
-`Object.object_type` only allows OCF's own type names, and a profile cannot add names to that list
-(OCIP-0001 §5). If these records ever graduate into OCF, OCF would add the two names and compose
-`Object` whole.
+The records declare `id` and `comments` themselves, as OCF's `Object` does, and do not inherit
+`Object`. `Object.object_type` only allows OCF's own type names, and this repository's validator
+does not add a profile's names to that list. If these records ever graduate into OCF, OCF would add
+the two names and compose `Object` whole.
 
 | Field              | Required           | Meaning                                                                                                                   |
 | ------------------ | ------------------ | ------------------------------------------------------------------------------------------------------------------------- |
