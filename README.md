@@ -23,8 +23,9 @@ see.
 
 Registered profiles:
 
--   [`ocf.stock-hold` 1.0.0](./specs/ocf.stock-hold.md#overview) (draft) — record stop-transfer and
-    settlement holds on stock without changing ownership.
+-   [`ocf.stock-hold` 1.0.1](./specs/ocf.stock-hold.md#overview) (draft) — record stop-transfer and
+    settlement holds on stock without changing ownership. Declare 1.0.1, not the 1.0.0 draft: see
+    [Versions](./specs/ocf.stock-hold.md#versions).
 
 ## Naming
 

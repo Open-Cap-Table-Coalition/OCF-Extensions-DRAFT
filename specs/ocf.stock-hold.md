@@ -1,6 +1,6 @@
-# Coalition profile proposal: `ocf.stock-hold` 1.0.0
+# Coalition profile proposal: `ocf.stock-hold` 1.0.1
 
-**Status:** Draft for OCF TWG (Nov 12, 2026)  
+**Status:** Draft for OCF TWG (1.0.0 Nov 12, 2026; 1.0.1 Dec 12, 2026)  
 **Author:** Thibauld Favre  
 **Related:**
 [OCIP-0001](../OCIP/proposals/0001-ocf-extension-architecture.md),
@@ -72,17 +72,50 @@ securities without reallocating ownership. OCF today has no first-class object f
 `ocf.stock-hold` adds non-economic annotations keyed by `security_id`, aligned with existing
 transfer-agent practice (hold types, references, cancellation semantics).
 
-## Profile objects (1.0.0 — stock only)
+## Profile objects (1.0.1 — stock only)
 
-Shared primitives in the JSON Schema bundle:
+Record schemas in the JSON Schema bundle, one per record type:
 
-| Primitive          | Profile record type          | Purpose                                                                                                            |
-| ------------------ | ---------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `Hold`             | `TX_STOCK_HOLD`              | `hold_type` (`REGISTER_SETTLEMENT` \| `STOP_TRANSFER`), `reference`, `reason_text`; `quantity` only for settlement |
-| `HoldCancellation` | `TX_STOCK_HOLD_CANCELLATION` | Whole-hold cancel via `hold_id`                                                                                    |
+| Schema                        | Profile record type          | Purpose                                                                                                            |
+| ----------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `StockHoldRecord`             | `TX_STOCK_HOLD`              | `hold_type` (`REGISTER_SETTLEMENT` \| `STOP_TRANSFER`), `reference`, `reason_text`; `quantity` only for settlement |
+| `StockHoldCancellationRecord` | `TX_STOCK_HOLD_CANCELLATION` | Whole-hold cancel via `hold_id`                                                                                    |
 
-Payload shape: `stock_holds[]` and `stock_hold_cancellations[]`. Warrant and convertible variants
-are expected to reuse the primitives in a later minor or sibling profile.
+Payload shape: `stock_holds[]` and `stock_hold_cancellations[]`.
+
+The `quantity` condition is a rule on `StockHoldRecord`: a root `oneOf` with one branch per
+`hold_type` value. The `REGISTER_SETTLEMENT` branch requires `quantity`, and the `STOP_TRANSFER`
+branch forbids it. This is how OCF states a conditional requirement (see `Approved Patterns` in the
+[OCF design patterns](https://github.com/Open-Cap-Table-Coalition/Open-Cap-Format-OCF/blob/main/docs/explainers/DesignPatterns.md)).
+
+The bundle defines no primitives of its own. OCF's approved patterns require every object schema in
+an extension to be closed, and let it inherit only from the primitives of the OCF schema. Warrant
+and convertible variants in a later minor or sibling profile would declare their own records.
+
+## Versions
+
+| Version | Status | Declare it? |
+| ------- | ------ | ----------- |
+| 1.0.1   | draft  | Yes. |
+| 1.0.0   | draft  | No. Its schema is outside OCF's approved patterns; see below. |
+
+1.0.1 accepts exactly the payloads that 1.0.0 accepts, and every rule and error code in this spec
+applies to both. A producer of 1.0.0 files changes only the version in the manifest's `profiles`
+entry.
+
+The two differ in how the schema is written. The 1.0.0 schema uses `if`/`then`/`else`, leaves its
+`Hold` definition open to additional properties, declares `TX_STOCK_HOLD` in two definitions, and
+defines `StockHoldCancellationRecord` as a bare `$ref`. OCF's approved patterns allow none of
+these. An `ocf` CLI that holds registered extension schemas to those patterns
+([Open-Cap-Format-OCF#680](https://github.com/Open-Cap-Table-Coalition/Open-Cap-Format-OCF/pull/680))
+refuses the 1.0.0 schema, and with it any package that declares 1.0.0, under
+`ocf validate --include-extensions`. A published registry row cannot change, so the schema was
+rewritten as a new version:
+
+-   The conditional on `StockHoldRecord` became the rule described above.
+-   `StockHoldCancellationRecord` lists its own fields. They are the fields of the 1.0.0
+    `HoldCancellation` definition, which is gone.
+-   The 1.0.0 `Hold` definition is gone. No record referenced it.
 
 ## Semantic rules (validator-enforced)
 

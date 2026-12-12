@@ -54,7 +54,7 @@
       "md5": "71be3745e78cc0328a94cebe38e950ce"
     }
   ],
-  "profiles": [{ "id": "ocf.stock-hold", "version": "1.0.0" }],
+  "profiles": [{ "id": "ocf.stock-hold", "version": "1.0.1" }],
   "profile_files": [
     {
       "filepath": "profiles/ocf.stock-hold/stock-holds.json",
