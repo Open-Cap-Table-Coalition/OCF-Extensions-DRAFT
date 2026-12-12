@@ -23,8 +23,8 @@ see.
 
 Registered profiles:
 
--   [`ocf.stock-hold` 1.0.0](./specs/ocf.stock-hold.md#overview) (draft) — record stop-transfer and
-    settlement holds on stock without changing ownership.
+-   [`ocf.stock-hold` 1.1.0](./specs/ocf.stock-hold.md#overview) (draft; supersedes the 1.0.0
+    draft) — record stop-transfer and settlement holds on stock without changing ownership.
 
 ## Naming
 
@@ -43,15 +43,15 @@ registry.json              # Index (profiles array per OCIP-0001)
 registry.schema.json
 profiles/<id>/<version>/schema.json
 specs/<id>.md
-conformance-fixtures/<id>/   # base, with-profile(s), compatible/, invalid/, warnings/
+conformance-fixtures/<id>/   # base, with-profiles, compatible/, invalid/, warnings/
 ```
 
 Packages declare extensions in the OCF manifest (`profiles`, `profile_files`, `vendor_extensions`,
 `vendor_extension_files`) as defined in OCIP-0001.
 
-**Fixture overlays (POC).** OCIP-0001 §6.1 names `with-profiles/`; this repository currently uses
-`with-profile/` as the default profile overlay in several fixtures. The conformance runner accepts
-either name. Prefer `with-profiles/` for new extensions.
+**Fixture overlays.** OCIP-0001 §6.1 names the profile overlay `with-profiles/`, and the fixtures in
+this repository use that name. The conformance runner still accepts the older `with-profile/` name
+so that pending pull requests keep working.
 
 ## Approval and adoption
 

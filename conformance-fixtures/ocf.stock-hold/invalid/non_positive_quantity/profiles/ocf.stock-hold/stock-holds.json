@@ -1,0 +1,15 @@
+{
+  "stock_holds": [
+    {
+      "object_type": "TX_STOCK_HOLD",
+      "id": "hold-negative",
+      "security_id": "sec-sh-001",
+      "date": "2024-02-01",
+      "hold_type": "REGISTER_SETTLEMENT",
+      "reference": "S-NEG",
+      "reason_text": "Negative quantity",
+      "quantity": "-50"
+    }
+  ],
+  "stock_hold_cancellations": []
+}

@@ -1,0 +1,14 @@
+{
+  "stock_holds": [
+    {
+      "object_type": "TX_STOCK_HOLD",
+      "id": "hold-too-early",
+      "security_id": "sec-sh-001",
+      "date": "2023-12-01",
+      "hold_type": "STOP_TRANSFER",
+      "reference": "ORD-7",
+      "reason_text": "Dated before the issuance"
+    }
+  ],
+  "stock_hold_cancellations": []
+}

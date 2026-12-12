@@ -1,0 +1,35 @@
+{
+  "stock_holds": [
+    {
+      "object_type": "TX_STOCK_HOLD",
+      "id": "hold-first",
+      "security_id": "sec-sh-001",
+      "date": "2024-02-01",
+      "hold_type": "REGISTER_SETTLEMENT",
+      "reference": "S-P",
+      "reason_text": "Original",
+      "quantity": "10"
+    },
+    {
+      "object_type": "TX_STOCK_HOLD",
+      "id": "hold-second",
+      "security_id": "sec-sh-001",
+      "date": "2024-03-01",
+      "hold_type": "REGISTER_SETTLEMENT",
+      "reference": "S-P",
+      "reason_text": "Claims to continue a cancelled hold",
+      "quantity": "10",
+      "previous_hold_id": "hold-first"
+    }
+  ],
+  "stock_hold_cancellations": [
+    {
+      "object_type": "TX_STOCK_HOLD_CANCELLATION",
+      "id": "cancel-first",
+      "date": "2024-02-15",
+      "hold_id": "hold-first",
+      "security_id": "sec-sh-001",
+      "reason_text": "Abandoned"
+    }
+  ]
+}

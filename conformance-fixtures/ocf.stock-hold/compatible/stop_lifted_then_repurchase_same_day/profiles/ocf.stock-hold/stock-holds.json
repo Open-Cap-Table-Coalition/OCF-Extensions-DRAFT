@@ -1,0 +1,33 @@
+{
+  "stock_holds": [
+    {
+      "object_type": "TX_STOCK_HOLD",
+      "id": "hold-stop-court",
+      "security_id": "sec-sh-001",
+      "date": "2024-02-01",
+      "hold_type": "STOP_TRANSFER",
+      "reference": "CASE-12",
+      "reason_text": "Court order"
+    },
+    {
+      "object_type": "TX_STOCK_HOLD",
+      "id": "hold-settle-repo",
+      "security_id": "sec-sh-001",
+      "date": "2024-03-01",
+      "hold_type": "REGISTER_SETTLEMENT",
+      "reference": "REPO-1",
+      "reason_text": "Shares committed to the repurchase",
+      "quantity": "200"
+    }
+  ],
+  "stock_hold_cancellations": [
+    {
+      "object_type": "TX_STOCK_HOLD_CANCELLATION",
+      "id": "cancel-stop-court",
+      "date": "2024-04-01",
+      "hold_id": "hold-stop-court",
+      "security_id": "sec-sh-001",
+      "reason_text": "Released by court order before the repurchase"
+    }
+  ]
+}

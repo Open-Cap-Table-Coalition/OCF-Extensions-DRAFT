@@ -1,0 +1,128 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema",
+  "$id": "https://opencaptablecoalition.com/profiles/ocf.stock-hold/1.1.0/schema.json",
+  "title": "OCF Stock Hold Profile 1.1.0",
+  "description": "Payload of an ocf.stock-hold profile file: holds placed on stock securities and the cancellations that lift them. Holds never change ownership.",
+  "type": "object",
+  "properties": {
+    "stock_holds": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/StockHold" }
+    },
+    "stock_hold_cancellations": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/StockHoldCancellation" }
+    }
+  },
+  "required": ["stock_holds", "stock_hold_cancellations"],
+  "additionalProperties": false,
+  "definitions": {
+    "HoldType": {
+      "type": "string",
+      "description": "REGISTER_SETTLEMENT earmarks a quantity of shares for a trade that has not settled. STOP_TRANSFER blocks every terminal transaction on the whole security.",
+      "enum": ["REGISTER_SETTLEMENT", "STOP_TRANSFER"]
+    },
+    "PositiveQuantity": {
+      "type": "string",
+      "description": "An OCF Numeric greater than zero: a fixed-point string of up to 10 decimal places, with no minus sign and at least one digit that is not zero.",
+      "pattern": "^\\+?(?=[0-9.]*[1-9])[0-9]+(\\.[0-9]{1,10})?$"
+    },
+    "StockHold": {
+      "type": "object",
+      "description": "A hold on a stock security. REGISTER_SETTLEMENT requires a quantity greater than zero; STOP_TRANSFER covers the whole security and takes no quantity.",
+      "allOf": [
+        {
+          "$ref": "https://raw.githubusercontent.com/Open-Cap-Table-Coalition/Open-Cap-Format-OCF/main/schema/primitives/objects/transactions/Transaction.schema.json"
+        },
+        {
+          "$ref": "https://raw.githubusercontent.com/Open-Cap-Table-Coalition/Open-Cap-Format-OCF/main/schema/primitives/objects/transactions/SecurityTransaction.schema.json"
+        }
+      ],
+      "properties": {
+        "object_type": { "const": "TX_STOCK_HOLD" },
+        "id": { "type": "string", "description": "Identifier for the object" },
+        "comments": {
+          "type": "array",
+          "description": "Unstructured text comments related to and stored for the object",
+          "items": { "type": "string" }
+        },
+        "date": {},
+        "security_id": {},
+        "hold_type": { "$ref": "#/definitions/HoldType" },
+        "quantity": {
+          "description": "Number of shares held for settlement, in the share units in force on the hold date.",
+          "$ref": "#/definitions/PositiveQuantity"
+        },
+        "reference": {
+          "type": "string",
+          "description": "Settlement identifier for a REGISTER_SETTLEMENT hold, or the case or order number for a STOP_TRANSFER hold."
+        },
+        "reason_text": {
+          "type": "string",
+          "description": "Reason for the hold."
+        },
+        "previous_hold_id": {
+          "type": "string",
+          "description": "Optional. The id of an earlier hold that this hold continues, when that hold ended because its security was consumed by a terminal transaction or voided by a stock class split."
+        }
+      },
+      "required": [
+        "object_type",
+        "id",
+        "hold_type",
+        "reference",
+        "reason_text"
+      ],
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "properties": {
+            "hold_type": { "const": "REGISTER_SETTLEMENT" }
+          },
+          "required": ["quantity"]
+        },
+        {
+          "properties": {
+            "hold_type": { "const": "STOP_TRANSFER" }
+          },
+          "not": {
+            "required": ["quantity"]
+          }
+        }
+      ]
+    },
+    "StockHoldCancellation": {
+      "type": "object",
+      "description": "Cancellation of an entire hold on a stock security. A hold is always cancelled whole: a cancellation means the hold ended and its shares did not move.",
+      "allOf": [
+        {
+          "$ref": "https://raw.githubusercontent.com/Open-Cap-Table-Coalition/Open-Cap-Format-OCF/main/schema/primitives/objects/transactions/Transaction.schema.json"
+        },
+        {
+          "$ref": "https://raw.githubusercontent.com/Open-Cap-Table-Coalition/Open-Cap-Format-OCF/main/schema/primitives/objects/transactions/SecurityTransaction.schema.json"
+        }
+      ],
+      "properties": {
+        "object_type": { "const": "TX_STOCK_HOLD_CANCELLATION" },
+        "id": { "type": "string", "description": "Identifier for the object" },
+        "comments": {
+          "type": "array",
+          "description": "Unstructured text comments related to and stored for the object",
+          "items": { "type": "string" }
+        },
+        "date": {},
+        "security_id": {},
+        "hold_id": {
+          "type": "string",
+          "description": "The id of the hold being cancelled."
+        },
+        "reason_text": {
+          "type": "string",
+          "description": "Reason for the cancellation."
+        }
+      },
+      "required": ["object_type", "id", "hold_id", "reason_text"],
+      "additionalProperties": false
+    }
+  }
+}
